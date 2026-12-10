@@ -52,8 +52,15 @@ function MallarPage() {
   const selectSum = (n: number) => setTkSums([n]);
   const [tkLayout, setTkLayout] = useState<"staplade" | "liggande">("staplade");
   const [tkCount, setTkCount] = useState<1 | 2 | 4>(1);
+  const [tkCustomCount, setTkCustomCount] = useState<4 | 6 | 8>(4);
   const tkColorsEff = tkRange === "custom" ? false : tkColors;
-  const tkCountEff: 1 | 2 | 4 = tkRange === "10" || tkRange === "20" ? tkCount : 1;
+  const tkCountEff =
+    tkRange === "custom" ? tkCustomCount : tkRange === "10" || tkRange === "20" ? tkCount : 1;
+  const landscape =
+    template === "talkamrater" &&
+    ((tkRange === "20" && tkCount !== 2) ||
+      (tkRange === "both" && tkLayout === "liggande") ||
+      (tkRange === "custom" && tkCustomCount > 4));
   const tkPages = 1;
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
@@ -76,7 +83,6 @@ function MallarPage() {
     setPreview(null);
   };
   const createPdf = async () => {
-    const landscape = template === "talkamrater" && tkRange === "both" && tkLayout === "liggande";
     setError("");
     setExporting(true);
     try {
@@ -113,9 +119,7 @@ function MallarPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {template === "talkamrater" && tkRange === "both" && tkLayout === "liggande" && (
-        <style media="print">{"@page { size: A4 landscape; margin: 0; }"}</style>
-      )}
+      {landscape && <style media="print">{"@page { size: A4 landscape; margin: 0; }"}</style>}
       <header className="no-print border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 py-4">
           <Link
@@ -244,21 +248,44 @@ function MallarPage() {
                 </fieldset>
               )}
               {tkRange === "custom" && (
-                <fieldset>
-                  <legend className="mb-2 text-sm font-medium text-foreground">Välj tal</legend>
-                  <select
-                    className="h-9 w-auto rounded-md border border-input bg-background px-2 text-sm text-foreground"
-                    value={tkSums[0]}
-                    aria-label="Välj tal för talkamrater"
-                    onChange={(e) => selectSum(Number(e.target.value))}
-                  >
-                    {Array.from({ length: 19 }, (_, i) => i + 2).map((n) => (
-                      <option key={n} value={n}>
-                        {n}-kamrater
-                      </option>
-                    ))}
-                  </select>
-                </fieldset>
+                <>
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium text-foreground">Välj tal</legend>
+                    <select
+                      className="h-9 w-auto rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                      value={tkSums[0]}
+                      aria-label="Välj tal för talkamrater"
+                      onChange={(e) => selectSum(Number(e.target.value))}
+                    >
+                      {Array.from({ length: 19 }, (_, i) => i + 2).map((n) => (
+                        <option key={n} value={n}>
+                          {n}-kamrater
+                        </option>
+                      ))}
+                    </select>
+                  </fieldset>
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium text-foreground">
+                      Tabeller per A4
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                      {([4, 6, 8] as const).map((n) => (
+                        <Button
+                          key={n}
+                          type="button"
+                          size="sm"
+                          className="h-7 px-3 text-xs font-semibold"
+                          variant={tkCustomCount === n ? "default" : "outline"}
+                          aria-pressed={tkCustomCount === n}
+                          aria-label={`${n} tabeller per A4`}
+                          onClick={() => setTkCustomCount(n)}
+                        >
+                          {n} st
+                        </Button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </>
               )}
               {tkRange !== "custom" && (
                 <fieldset>
@@ -378,8 +405,8 @@ function MallarPage() {
                 : "Steg-för-steg-instruktion för att vika och häfta · A4 stående · 1 sida"
               : template === "talkamrater"
                 ? tkRange === "custom"
-                  ? `Alla kombinationer som ger ${tkSums[0]} · enkel tabell utan färger · stående A4 · 1 sida`
-                  : `Talkamrater ${tkRange === "both" ? "upp till 10 och 20" : `upp till ${tkRange}`}${showProducts ? "" : " med tomma rutor"}${tkColorsEff ? " · färg per strategi" : ""} · ${tkRange === "both" && tkLayout === "liggande" ? "liggande A4, två likadana halvor att klippa isär" : tkCountEff > 1 ? `stående A4, ${tkCountEff} tabeller på sidan` : "stående A4"} · ${tkPages} ${tkPages === 1 ? "sida" : "sidor"}`
+                  ? `Alla kombinationer som ger ${tkSums[0]} · ${tkCustomCount} tabeller utan färger · ${landscape ? "liggande" : "stående"} A4 · 1 sida`
+                  : `Talkamrater ${tkRange === "both" ? "upp till 10 och 20" : `upp till ${tkRange}`}${showProducts ? "" : " med tomma rutor"}${tkColorsEff ? " · färg per strategi" : ""} · ${tkRange === "both" && landscape ? "liggande A4, två likadana halvor att klippa isär" : `${landscape ? "liggande" : "stående"} A4${tkCountEff > 1 ? `, ${tkCountEff} tabeller på sidan` : ""}`} · ${tkPages} ${tkPages === 1 ? "sida" : "sidor"}`
                 : template === "hundred"
                   ? `${count} ${showProducts ? "ifyllda" : "tomma"} rutor med faktorerna 1–10 · A4 stående · 1 sida`
                   : `${count} ${showProducts ? "ifyllda" : "tomma"} rutor med alla summor mellan 2 och ${template === "sum10" ? "10" : "20"} · A4 stående · 1 sida`}
@@ -419,9 +446,10 @@ function MallarPage() {
               range={tkRange}
               colors={tkColors}
               showPairs={showProducts}
-              landscape={tkRange === "both" && tkLayout === "liggande"}
+              landscape={landscape}
               sums={tkSums}
               count={tkCount}
+              customCount={tkCustomCount}
             />
           ) : template === "hundred" ? (
             <SheetHundredGrid count={count} showProducts={showProducts} />

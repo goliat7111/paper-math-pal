@@ -29,6 +29,10 @@ export function getWordSearchLetterSet(language: WordSearchLanguage): string {
   return letterSets[language];
 }
 
+export function getWordSearchGridWord(word: string): string {
+  return word.replace(/[\s-]/g, "");
+}
+
 export function prepareWordList(
   input: string,
   size: WordSearchSize,
@@ -39,24 +43,25 @@ export function prepareWordList(
   const locale = language === "sv" ? "sv-SE" : "en-US";
 
   for (const [index, line] of input.split(/\r?\n/).entries()) {
-    const word = line.trim().normalize("NFC").toLocaleUpperCase(locale).replace(/[\s-]/g, "");
-    if (!word) continue;
-    if (!allowedPatterns[language].test(word)) {
+    const word = line.trim().normalize("NFC").toLocaleUpperCase(locale);
+    const gridWord = getWordSearchGridWord(word);
+    if (!gridWord) continue;
+    if (!allowedPatterns[language].test(gridWord)) {
       return {
         words: [],
         error: `Ordet på rad ${index + 1} innehåller tecken som inte stöds i ${language === "sv" ? "svenska" : "engelska"}. Använd bokstäver från det valda språket.`,
       };
     }
-    if (word.length > size) {
+    if (gridWord.length > size) {
       return {
         words: [],
         error: `”${word}” är längre än spelplanens ${size} rutor. Välj en större spelplan eller korta ordet.`,
       };
     }
-    if (seen.has(word)) {
+    if (seen.has(gridWord)) {
       return { words: [], error: `Ordet ”${word}” finns med flera gånger.` };
     }
-    seen.add(word);
+    seen.add(gridWord);
     words.push(word);
   }
 
@@ -76,8 +81,9 @@ export function generateWordSearch(
   language: WordSearchLanguage = "sv",
   direction: WordSearchDirection = "reading",
 ): WordSearchPuzzle | null {
-  if (words.length === 0 || words.some((word) => word.length > size)) return null;
-  const orderedWords = [...words].sort((a, b) => b.length - a.length);
+  const gridWords = words.map(getWordSearchGridWord);
+  if (gridWords.length === 0 || gridWords.some((word) => !word || word.length > size)) return null;
+  const orderedWords = [...gridWords].sort((a, b) => b.length - a.length);
   const letters = getWordSearchLetterSet(language);
   const placementDirections = direction === "all" ? allDirections : directions;
   let bestGrid: (string | null)[][] | null = null;
@@ -138,7 +144,7 @@ export function generateWordSearch(
     grid: bestGrid.map((row) =>
       row.map((letter) => letter ?? letters[Math.floor(random() * letters.length)]!),
     ),
-    words: words.filter((word) => bestPlacedWords.has(word)),
+    words: words.filter((word) => bestPlacedWords.has(getWordSearchGridWord(word))),
     language,
   };
 }

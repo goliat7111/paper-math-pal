@@ -33,16 +33,37 @@ function containsWord(grid: string[][], word: string) {
 
 it("prepares Swedish words and rejects invalid or duplicate entries", () => {
   expect(prepareWordList(" ljud våg \nLJUS\n", 10)).toEqual({
-    words: ["LJUDVÅG", "LJUS"],
+    words: ["LJUD VÅG", "LJUS"],
     error: null,
   });
   expect(prepareWordList("ÄLGAR", 10).words).toEqual(["ÄLGAR"]);
   expect(prepareWordList("café\nüber\nsmörgås", 10).words).toEqual(["CAFÉ", "ÜBER", "SMÖRGÅS"]);
   expect(prepareWordList("e\u0301clair", 10).words).toEqual(["ÉCLAIR"]);
   expect(prepareWordList("KATT\nkatt", 10).error).toContain("flera gånger");
+  expect(prepareWordList("ljud våg\nljudvåg", 10).error).toContain("flera gånger");
+  expect(prepareWordList("ljud-våg\nljud våg", 10).error).toContain("flera gånger");
   expect(prepareWordList("LÅNGTORDENÄR", 10).error).toContain("längre än");
   expect(prepareWordList("LJUS!", 10).error).toContain("tecken");
   expect(prepareWordList(" \n ", 10).error).toContain("minst ett ord");
+});
+
+it("keeps spaces in the list and places the phrase without spaces in the grid", () => {
+  const prepared = prepareWordList("in the middle of", 15, "en");
+  expect(prepared).toEqual({ words: ["IN THE MIDDLE OF"], error: null });
+  const puzzle = generateWordSearch(prepared.words, 15, seededRandom(), "en");
+
+  expect(puzzle?.words).toEqual(["IN THE MIDDLE OF"]);
+  expect(puzzle && containsWord(puzzle.grid, "INTHEMIDDLEOF")).toBe(true);
+  expect(puzzle?.grid.flat().every((letter) => /^[A-Z]$/.test(letter))).toBe(true);
+  expect(prepareWordList("in the middle of", 12, "en").error).toContain("längre än");
+});
+
+it("uses the number of letters rather than spaces or hyphens for the size limit", () => {
+  const prepared = prepareWordList("a bc-def gh ij", 10, "en");
+  expect(prepared).toEqual({ words: ["A BC-DEF GH IJ"], error: null });
+  const puzzle = generateWordSearch(prepared.words, 10, seededRandom(), "en");
+  expect(puzzle?.words).toEqual(prepared.words);
+  expect(puzzle && containsWord(puzzle.grid, "ABCDEFGHIJ")).toBe(true);
 });
 
 it("prepares English words using the English alphabet", () => {

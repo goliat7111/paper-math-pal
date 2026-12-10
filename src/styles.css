@@ -369,6 +369,13 @@ body {
   font-weight: 500;
   letter-spacing: normal;
 }
+.talkamrat-grid-4--20 .talkamrat-grid td,
+.talkamrat-both .talkamrat-grid td {
+  font-size: calc(36cqh / var(--rows, 11) * var(--fs, 1) + 2pt);
+}
+.talkamrat-halves:not(.talkamrat-halves--color) .talkamrat-grid td {
+  font-size: calc(36cqh / var(--rows, 11) * var(--fs, 1) + 1pt);
+}
 .talkamrat-grid td.is-empty {
   border: 0;
   background: transparent;
@@ -380,6 +387,12 @@ body {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
   gap: 5mm;
+}
+.talkamrat-grid-6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.talkamrat-grid-8 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .talkamrat-box--custom .hundred-grid {
   max-width: 60mm;
@@ -1861,6 +1874,23 @@ body {
     0 calc(50% + 1.5px),
     0 calc(75% + 0.5mm + 2.25px);
 }
+.talkamrat-grid-6 {
+  background-image: var(--cut-v), var(--cut-v), var(--cut-h);
+  background-repeat: repeat-y, repeat-y, repeat-x;
+  background-position:
+    calc(33.333% - 0.8333mm + 1px) 0,
+    calc(66.667% + 0.8333mm + 2px) 0,
+    0 calc(50% + 1.5px);
+}
+.talkamrat-grid-8 {
+  background-image: var(--cut-v), var(--cut-v), var(--cut-v), var(--cut-h);
+  background-repeat: repeat-y, repeat-y, repeat-y, repeat-x;
+  background-position:
+    calc(25% - 1.25mm + 0.75px) 0,
+    calc(50% + 1.5px) 0,
+    calc(75% + 1.25mm + 2.25px) 0,
+    0 calc(50% + 1.5px);
+}
 /* Liggande talkamrater: lodrät linje mellan de två halvorna */
 .talkamrat-halves {
   background-image: var(--cut-v);
@@ -2704,6 +2734,9 @@ body {
   align-items: start;
   gap: 7mm;
   padding-top: 12mm;
+}
+.word-search-content--no-list {
+  grid-template-columns: auto;
 }
 .word-search-list {
   min-width: 0;

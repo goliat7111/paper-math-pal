@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
-import { SheetHeader } from "@/components/SheetHeader";
+import { SheetWordSearch } from "@/components/SheetWordSearch";
 import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 import { generateThemeWords } from "@/lib/word-search.functions";
 import {
   generateWordSearch,
+  getWordSearchGridWord,
   prepareWordList,
   type WordSearchLanguage,
   type WordSearchPuzzle,
@@ -42,6 +43,7 @@ function WordSearchPage() {
   const [wordInput, setWordInput] = useState("");
   const [language, setLanguage] = useState<WordSearchLanguage>("sv");
   const [allDirections, setAllDirections] = useState(false);
+  const [showWords, setShowWords] = useState(true);
   const [size, setSize] = useState<WordSearchSize>(15);
   const [aiWordCount, setAiWordCount] = useState(20);
   const [wordSources, setWordSources] = useState<{ title: string; url: string }[]>([]);
@@ -126,7 +128,7 @@ function WordSearchPage() {
           area: topic,
           count,
           maxLength: size,
-          existingWords: current.words,
+          existingWords: current.words.map(getWordSearchGridWord),
           language,
         },
       });
@@ -162,6 +164,7 @@ function WordSearchPage() {
     setWordInput("");
     setLanguage("sv");
     setAllDirections(false);
+    setShowWords(true);
     setSize(15);
     setAiWordCount(20);
     setWordSources([]);
@@ -287,6 +290,9 @@ function WordSearchPage() {
               onChange={(event) => updateInput(() => setWordInput(event.target.value))}
             />
           </label>
+          <p className="text-xs text-muted-foreground">
+            Mellanslag visas i ordlistan men tas bort i spelplanen.
+          </p>
           <label className="block text-sm font-medium">
             Storlek på spelplanen
             <select
@@ -314,12 +320,22 @@ function WordSearchPage() {
               {puzzle.omittedWordCount} ord fick inte plats och har utelämnats från ordlistan.
             </p>
           )}
-          <button
-            className="w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
-            onClick={resetForm}
-          >
-            Återställ
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className="rounded-lg bg-emerald-700 px-2 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              onClick={resetForm}
+            >
+              Återställ
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-emerald-700 px-2 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              onClick={() => setShowWords((visible) => !visible)}
+            >
+              {showWords ? "Dölj ordlistan" : "Visa ordlistan"}
+            </button>
+          </div>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <button className={buttonClass} disabled={!puzzle || busy} onClick={exportPdf}>
             {busy ? "Skapar PDF…" : "Förhandsgranska & ladda ner PDF"}
@@ -342,42 +358,7 @@ function WordSearchPage() {
           className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto"
         >
           {puzzle ? (
-            <div className="a4-page word-search-page">
-              <SheetHeader title="Ordgömma" subtitle={puzzle.area} score="" />
-              <div className="word-search-content">
-                <section
-                  className="word-search-list"
-                  aria-label="Ord att hitta"
-                  lang={puzzle.language}
-                >
-                  <h3>Hitta orden</h3>
-                  <ul>
-                    {puzzle.words.map((word) => (
-                      <li key={word}>{word}</li>
-                    ))}
-                  </ul>
-                </section>
-                <div
-                  className="word-search-grid"
-                  role="grid"
-                  aria-label={`${puzzle.size} gånger ${puzzle.size} bokstäver`}
-                  lang={puzzle.language}
-                  style={{
-                    width: `${puzzle.size * 9.1}mm`,
-                    gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))`,
-                    gridTemplateRows: `repeat(${puzzle.size}, minmax(0, 1fr))`,
-                  }}
-                >
-                  {puzzle.grid.flatMap((row, rowIndex) =>
-                    row.map((letter, columnIndex) => (
-                      <div role="gridcell" key={`${rowIndex}-${columnIndex}`}>
-                        {letter}
-                      </div>
-                    )),
-                  )}
-                </div>
-              </div>
-            </div>
+            <SheetWordSearch puzzle={puzzle} showWords={showWords} />
           ) : (
             <p className="no-print rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground">
               Välj område, skriv egna ord och skapa en ordgömma för att förhandsgranska den här.

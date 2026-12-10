@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { SheetHeader } from "./SheetHeader";
 
 export type GridCount = 1 | 2 | 4 | 6 | 8;
 
@@ -48,12 +47,6 @@ export function SheetHundredGrid({
     <div
       className={`a4-page hundred-grid-page flex flex-col ${count === 8 ? "hundred-grid-page--8" : ""}`}
     >
-      <SheetHeader
-        title="100-rutan"
-        subtitle="Multiplikation"
-        score={`av ${count * 100}`}
-        compact={count === 8}
-      />
       <div className={`hundred-grid-layout hundred-grid-layout--${count}`}>
         {Array.from({ length: count }, (_, i) => (
           <HundredGrid key={i} showProducts={showProducts} />

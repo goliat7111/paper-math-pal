@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { SheetHeader } from "./SheetHeader";
 import type { GridCount } from "./SheetHundredGrid";
 
 export type SumRange = 10 | 20;
@@ -53,17 +52,10 @@ export function SheetSumGrid({
   count: GridCount;
   showSums: boolean;
 }) {
-  const n = sizeFor(range);
   return (
     <div
       className={`a4-page hundred-grid-page flex flex-col ${count === 8 ? "hundred-grid-page--8" : ""}`}
     >
-      <SheetHeader
-        title={`Additionsrutan 2–${range}`}
-        subtitle="Addition"
-        score={`av ${count * n * n}`}
-        compact={count === 8}
-      />
       <div className={`hundred-grid-layout hundred-grid-layout--${count}`}>
         {Array.from({ length: count }, (_, i) => (
           <SumGrid key={i} range={range} count={count} showSums={showSums} />
