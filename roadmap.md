@@ -10,6 +10,8 @@
 
 ## Klart i denna ändring
 
+- [x] Först till 21: aktivitet för smartboard och utskriftsvariant, med valen +1, +2 eller +3
+
 - [x] Sannolikhet: tre nivåer, utskrivbart blad med facit och version för tavlan (smartboard)
 
 - [x] Vilket tal tänker jag på?: hemligt tal 1–100, hundraruta att stryka i, frågeförslag, protokoll för tio frågor och regler på A4

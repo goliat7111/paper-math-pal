@@ -79,6 +79,10 @@ function GamesHome() {
             kulor och lyckohjul i tre nivåer – på tavlan eller som blad med facit.
           </p>
           <p>
+            <strong className="text-foreground">Först till 21:</strong> turas om att lägga till
+            1, 2 eller 3 och nå exakt 21 först – på smartboard eller som spelblad för två.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>
