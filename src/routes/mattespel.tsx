@@ -59,6 +59,10 @@ function GamesHome() {
             1–12 där två spelare tränar talkombinationer – med regler och exempel.
           </p>
           <p>
+            <strong className="text-foreground">Gör en hel:</strong> bråkbana där spelarna hittar
+            bråk som tillsammans bildar en hel – med spelplan, regler och särskild tärning.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>

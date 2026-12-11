@@ -15,6 +15,7 @@ import { Route as BlandadeMallarRouteImport } from './routes/blandade-mallar'
 import { Route as BlockmodellenRouteImport } from './routes/blockmodellen'
 import { Route as DivisionRouteImport } from './routes/division'
 import { Route as FemIRadRouteImport } from './routes/fem-i-rad'
+import { Route as GorEnHelRouteImport } from './routes/gor-en-hel'
 import { Route as MallarRouteImport } from './routes/mallar'
 import { Route as MattebingoRouteImport } from './routes/mattebingo'
 import { Route as MattespelRouteImport } from './routes/mattespel'
@@ -56,6 +57,11 @@ const DivisionRoute = DivisionRouteImport.update({
 const FemIRadRoute = FemIRadRouteImport.update({
   id: '/fem-i-rad',
   path: '/fem-i-rad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GorEnHelRoute = GorEnHelRouteImport.update({
+  id: '/gor-en-hel',
+  path: '/gor-en-hel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MallarRoute = MallarRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
   '/fem-i-rad': typeof FemIRadRoute
+  '/gor-en-hel': typeof GorEnHelRoute
   '/mallar': typeof MallarRoute
   '/mattebingo': typeof MattebingoRoute
   '/mattespel': typeof MattespelRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
   '/fem-i-rad': typeof FemIRadRoute
+  '/gor-en-hel': typeof GorEnHelRoute
   '/mallar': typeof MallarRoute
   '/mattebingo': typeof MattebingoRoute
   '/mattespel': typeof MattespelRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
   '/fem-i-rad': typeof FemIRadRoute
+  '/gor-en-hel': typeof GorEnHelRoute
   '/mallar': typeof MallarRoute
   '/mattebingo': typeof MattebingoRoute
   '/mattespel': typeof MattespelRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/blockmodellen'
     | '/division'
     | '/fem-i-rad'
+    | '/gor-en-hel'
     | '/mallar'
     | '/mattebingo'
     | '/mattespel'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/blockmodellen'
     | '/division'
     | '/fem-i-rad'
+    | '/gor-en-hel'
     | '/mallar'
     | '/mattebingo'
     | '/mattespel'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/blockmodellen'
     | '/division'
     | '/fem-i-rad'
+    | '/gor-en-hel'
     | '/mallar'
     | '/mattebingo'
     | '/mattespel'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   BlockmodellenRoute: typeof BlockmodellenRoute
   DivisionRoute: typeof DivisionRoute
   FemIRadRoute: typeof FemIRadRoute
+  GorEnHelRoute: typeof GorEnHelRoute
   MallarRoute: typeof MallarRoute
   MattebingoRoute: typeof MattebingoRoute
   MattespelRoute: typeof MattespelRoute
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/fem-i-rad'
       fullPath: '/fem-i-rad'
       preLoaderRoute: typeof FemIRadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gor-en-hel': {
+      id: '/gor-en-hel'
+      path: '/gor-en-hel'
+      fullPath: '/gor-en-hel'
+      preLoaderRoute: typeof GorEnHelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mallar': {
@@ -402,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlockmodellenRoute: BlockmodellenRoute,
   DivisionRoute: DivisionRoute,
   FemIRadRoute: FemIRadRoute,
+  GorEnHelRoute: GorEnHelRoute,
   MallarRoute: MallarRoute,
   MattebingoRoute: MattebingoRoute,
   MattespelRoute: MattespelRoute,

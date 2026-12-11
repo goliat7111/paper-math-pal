@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Anchor, Box, Dices, Grid2X2, Search, Sparkles, Target } from "lucide-react";
+import { Anchor, Box, Dices, Grid2X2, PieChart, Search, Sparkles, Target } from "lucide-react";
 
 export function GamePicker() {
   const games = [
@@ -58,6 +58,13 @@ export function GamePicker() {
       label: "Stäng lådan",
       icon: Box,
       color: "bg-cyan-700 hover:bg-cyan-800",
+    },
+    {
+      id: "gor-en-hel",
+      to: "/gor-en-hel",
+      label: "Gör en hel",
+      icon: PieChart,
+      color: "bg-lime-700 hover:bg-lime-800",
     },
   ] as const;
   const plingPlongGames = [
