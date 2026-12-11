@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Anchor, Box, CircleHelp, Cog, Dices, Grid2X2, Layers, PieChart, Search, Sparkles, Target } from "lucide-react";
+import { Anchor, Box, CircleHelp, Cog, Dice5, Dices, Grid2X2, Layers, PieChart, Search, Sparkles, Target } from "lucide-react";
 
 export function GamePicker() {
   const games = [
@@ -92,6 +92,13 @@ export function GamePicker() {
       to: "/vilket-tal",
       label: "Vilket tal tänker jag på?",
       icon: CircleHelp,
+      color: "bg-primary hover:bg-primary/90",
+    },
+    {
+      id: "sannolikhet",
+      to: "/sannolikhet",
+      label: "Sannolikhet",
+      icon: Dice5,
       color: "bg-primary hover:bg-primary/90",
     },
   ] as const;

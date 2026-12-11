@@ -10,6 +10,8 @@
 
 ## Klart i denna ändring
 
+- [x] Sannolikhet: tre nivåer, utskrivbart blad med facit och version för tavlan (smartboard)
+
 - [x] Vilket tal tänker jag på?: hemligt tal 1–100, hundraruta att stryka i, frågeförslag, protokoll för tio frågor och regler på A4
 
 - [x] Funktionsmaskinen: sex maskiner per A4 för stadium 1–3, 4–6 och 7–9; räkna framåt, baklänges eller hitta regeln, egen maskin och facit

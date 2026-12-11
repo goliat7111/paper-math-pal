@@ -32,3 +32,4 @@
 - Funktionsmaskinens regler och intal väljs per stadium i `src/lib/funktionsmaskinen.ts`; elevblad och facit ritas från samma maskinlista så att tomma rutor och röda svar alltid stämmer överens.
 - Funktionsmaskinens klassvisning (`FunctionMachineLive`) och utskriftsblad delar regelmotor och stadieval; klassvisningen är startläget eftersom läraren främst kör maskinen på tavlan.
 - Funktionsmaskinens klassvisning har helskärmsläge och egna sifferknappar eftersom en smartboard saknar tangentbord; stadievalet följer med in i helskärmen.
+- Övningar som finns både för tavlan och som blad (Funktionsmaskinen, Sannolikhet) har växeln "1. På tavlan"/"2. Elevblad" och ritar båda lägena från samma frö-baserade uppgiftslista; tavelläget har helskärm.

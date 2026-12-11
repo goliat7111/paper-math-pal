@@ -79,6 +79,10 @@ function GamesHome() {
             nej-frågor om ett hemligt tal 1–100 – med hundraruta att stryka i och protokoll.
           </p>
           <p>
+            <strong className="text-foreground">Sannolikhet:</strong> frågor om tärningar, kort,
+            kulor och lyckohjul i tre nivåer – på tavlan eller som blad med facit.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>
