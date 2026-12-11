@@ -55,6 +55,10 @@ function GamesHome() {
             valda tabeller – slumpad eller tom spelplan med regler.
           </p>
           <p>
+            <strong className="text-foreground">Stäng lådan:</strong> tärningsspel med kläpparna
+            1–12 där två spelare tränar talkombinationer – med regler och exempel.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>
