@@ -153,7 +153,7 @@ function StartPage() {
                 <div>
                   <h3 className="font-display text-xl font-semibold text-foreground">Mattespel</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Sänka skepp · 5-i-rad · Mattebingo · Ordgömma
+                    Sänka skepp · Mattebingo · Ordgömma
                   </p>
                 </div>
                 <ArrowRight className="ml-auto h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />

@@ -14,7 +14,6 @@ import { Route as AdditionRouteImport } from './routes/addition'
 import { Route as BlandadeMallarRouteImport } from './routes/blandade-mallar'
 import { Route as BlockmodellenRouteImport } from './routes/blockmodellen'
 import { Route as DivisionRouteImport } from './routes/division'
-import { Route as FemIRadRouteImport } from './routes/fem-i-rad'
 import { Route as FunktionsmaskinenRouteImport } from './routes/funktionsmaskinen'
 import { Route as GorEnHelRouteImport } from './routes/gor-en-hel'
 import { Route as MallarRouteImport } from './routes/mallar'
@@ -57,11 +56,6 @@ const BlockmodellenRoute = BlockmodellenRouteImport.update({
 const DivisionRoute = DivisionRouteImport.update({
   id: '/division',
   path: '/division',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FemIRadRoute = FemIRadRouteImport.update({
-  id: '/fem-i-rad',
-  path: '/fem-i-rad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FunktionsmaskinenRoute = FunktionsmaskinenRouteImport.update({
@@ -161,7 +155,6 @@ export interface FileRoutesByFullPath {
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
-  '/fem-i-rad': typeof FemIRadRoute
   '/funktionsmaskinen': typeof FunktionsmaskinenRoute
   '/gor-en-hel': typeof GorEnHelRoute
   '/mallar': typeof MallarRoute
@@ -187,7 +180,6 @@ export interface FileRoutesByTo {
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
-  '/fem-i-rad': typeof FemIRadRoute
   '/funktionsmaskinen': typeof FunktionsmaskinenRoute
   '/gor-en-hel': typeof GorEnHelRoute
   '/mallar': typeof MallarRoute
@@ -214,7 +206,6 @@ export interface FileRoutesById {
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
-  '/fem-i-rad': typeof FemIRadRoute
   '/funktionsmaskinen': typeof FunktionsmaskinenRoute
   '/gor-en-hel': typeof GorEnHelRoute
   '/mallar': typeof MallarRoute
@@ -242,7 +233,6 @@ export interface FileRouteTypes {
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/division'
-    | '/fem-i-rad'
     | '/funktionsmaskinen'
     | '/gor-en-hel'
     | '/mallar'
@@ -268,7 +258,6 @@ export interface FileRouteTypes {
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/division'
-    | '/fem-i-rad'
     | '/funktionsmaskinen'
     | '/gor-en-hel'
     | '/mallar'
@@ -294,7 +283,6 @@ export interface FileRouteTypes {
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/division'
-    | '/fem-i-rad'
     | '/funktionsmaskinen'
     | '/gor-en-hel'
     | '/mallar'
@@ -321,7 +309,6 @@ export interface RootRouteChildren {
   BlandadeMallarRoute: typeof BlandadeMallarRoute
   BlockmodellenRoute: typeof BlockmodellenRoute
   DivisionRoute: typeof DivisionRoute
-  FemIRadRoute: typeof FemIRadRoute
   FunktionsmaskinenRoute: typeof FunktionsmaskinenRoute
   GorEnHelRoute: typeof GorEnHelRoute
   MallarRoute: typeof MallarRoute
@@ -377,13 +364,6 @@ declare module '@tanstack/react-router' {
       path: '/division'
       fullPath: '/division'
       preLoaderRoute: typeof DivisionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fem-i-rad': {
-      id: '/fem-i-rad'
-      path: '/fem-i-rad'
-      fullPath: '/fem-i-rad'
-      preLoaderRoute: typeof FemIRadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/funktionsmaskinen': {
@@ -521,7 +501,6 @@ const rootRouteChildren: RootRouteChildren = {
   BlandadeMallarRoute: BlandadeMallarRoute,
   BlockmodellenRoute: BlockmodellenRoute,
   DivisionRoute: DivisionRoute,
-  FemIRadRoute: FemIRadRoute,
   FunktionsmaskinenRoute: FunktionsmaskinenRoute,
   GorEnHelRoute: GorEnHelRoute,
   MallarRoute: MallarRoute,

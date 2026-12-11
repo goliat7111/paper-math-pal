@@ -8,7 +8,7 @@ export const Route = createFileRoute("/mattespel")({
       {
         name: "description",
         content:
-          "Välj och skriv ut matematikspel på A4: Sänka skepp, 5-i-rad, mattebingo och ordgömma.",
+          "Välj och skriv ut matematikspel på A4: Sänka skepp, mattebingo och ordgömma.",
       },
       { property: "og:title", content: "Mattespel – Räknebladet" },
       { property: "og:description", content: "Utskrivbara matematikspel för klassrummet." },
@@ -33,10 +33,6 @@ function GamesHome() {
           <p>
             <strong className="text-foreground">Sänka skepp:</strong> spelplaner med koordinater och
             möjlighet att slumpa skeppen.
-          </p>
-          <p>
-            <strong className="text-foreground">5-i-rad:</strong> kvadratiska rutnät med tomma rutor
-            eller räkneuppgifter.
           </p>
           <p>
             <strong className="text-foreground">Mattebingo:</strong> elevbrickor med svar och

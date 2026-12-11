@@ -11,13 +11,6 @@ export function GamePicker() {
       color: "bg-blue-700 hover:bg-blue-800",
     },
     {
-      id: "five",
-      to: "/fem-i-rad",
-      label: "5-i-rad",
-      icon: Grid2X2,
-      color: "bg-emerald-700 hover:bg-emerald-800",
-    },
-    {
       id: "bingo",
       to: "/mattebingo",
       label: "Mattebingo",
