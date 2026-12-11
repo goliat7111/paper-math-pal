@@ -47,6 +47,10 @@ function GamesHome() {
             ordlista och valbar spelplansstorlek.
           </p>
           <p>
+            <strong className="text-foreground">Närmast X:</strong> tärningsspel där eleverna
+            räknar sig så nära ett valt tal som möjligt – med regler och protokoll.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>

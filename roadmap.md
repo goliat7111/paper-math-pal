@@ -18,3 +18,4 @@
 ## Senare (väntar på Magnus)
 
 - [x] Addition och subtraktion (med/utan växling, heltal/decimaltal, färdig uppställning/tom ruta)
+- Mattespel: Närmast X – tärningsspel med valbart måltal, antal tärningar, räknesätt, regler och elevprotokoll på A4

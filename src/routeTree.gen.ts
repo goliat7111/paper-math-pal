@@ -19,6 +19,7 @@ import { Route as MallarRouteImport } from './routes/mallar'
 import { Route as MattebingoRouteImport } from './routes/mattebingo'
 import { Route as MattespelRouteImport } from './routes/mattespel'
 import { Route as MultiplikationRouteImport } from './routes/multiplikation'
+import { Route as NarmastXRouteImport } from './routes/narmast-x'
 import { Route as OrdgommaRouteImport } from './routes/ordgomma'
 import { Route as PlingPlongRouteImport } from './routes/pling-plong'
 import { Route as SankaSkeppRouteImport } from './routes/sanka-skepp'
@@ -75,6 +76,11 @@ const MultiplikationRoute = MultiplikationRouteImport.update({
   path: '/multiplikation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NarmastXRoute = NarmastXRouteImport.update({
+  id: '/narmast-x',
+  path: '/narmast-x',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrdgommaRoute = OrdgommaRouteImport.update({
   id: '/ordgomma',
   path: '/ordgomma',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/mattebingo': typeof MattebingoRoute
   '/mattespel': typeof MattespelRoute
   '/multiplikation': typeof MultiplikationRoute
+  '/narmast-x': typeof NarmastXRoute
   '/ordgomma': typeof OrdgommaRoute
   '/pling-plong': typeof PlingPlongRoute
   '/sanka-skepp': typeof SankaSkeppRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/mattebingo': typeof MattebingoRoute
   '/mattespel': typeof MattespelRoute
   '/multiplikation': typeof MultiplikationRoute
+  '/narmast-x': typeof NarmastXRoute
   '/ordgomma': typeof OrdgommaRoute
   '/pling-plong': typeof PlingPlongRoute
   '/sanka-skepp': typeof SankaSkeppRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/mattebingo': typeof MattebingoRoute
   '/mattespel': typeof MattespelRoute
   '/multiplikation': typeof MultiplikationRoute
+  '/narmast-x': typeof NarmastXRoute
   '/ordgomma': typeof OrdgommaRoute
   '/pling-plong': typeof PlingPlongRoute
   '/sanka-skepp': typeof SankaSkeppRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/mattebingo'
     | '/mattespel'
     | '/multiplikation'
+    | '/narmast-x'
     | '/ordgomma'
     | '/pling-plong'
     | '/sanka-skepp'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/mattebingo'
     | '/mattespel'
     | '/multiplikation'
+    | '/narmast-x'
     | '/ordgomma'
     | '/pling-plong'
     | '/sanka-skepp'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/mattebingo'
     | '/mattespel'
     | '/multiplikation'
+    | '/narmast-x'
     | '/ordgomma'
     | '/pling-plong'
     | '/sanka-skepp'
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   MattebingoRoute: typeof MattebingoRoute
   MattespelRoute: typeof MattespelRoute
   MultiplikationRoute: typeof MultiplikationRoute
+  NarmastXRoute: typeof NarmastXRoute
   OrdgommaRoute: typeof OrdgommaRoute
   PlingPlongRoute: typeof PlingPlongRoute
   SankaSkeppRoute: typeof SankaSkeppRoute
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MultiplikationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/narmast-x': {
+      id: '/narmast-x'
+      path: '/narmast-x'
+      fullPath: '/narmast-x'
+      preLoaderRoute: typeof NarmastXRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ordgomma': {
       id: '/ordgomma'
       path: '/ordgomma'
@@ -346,6 +366,7 @@ const rootRouteChildren: RootRouteChildren = {
   MattebingoRoute: MattebingoRoute,
   MattespelRoute: MattespelRoute,
   MultiplikationRoute: MultiplikationRoute,
+  NarmastXRoute: NarmastXRoute,
   OrdgommaRoute: OrdgommaRoute,
   PlingPlongRoute: PlingPlongRoute,
   SankaSkeppRoute: SankaSkeppRoute,
