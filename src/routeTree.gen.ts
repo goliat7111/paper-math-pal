@@ -24,6 +24,7 @@ import { Route as OrdgommaRouteImport } from './routes/ordgomma'
 import { Route as PlingPlongRouteImport } from './routes/pling-plong'
 import { Route as ProduktjaktenRouteImport } from './routes/produktjakten'
 import { Route as SankaSkeppRouteImport } from './routes/sanka-skepp'
+import { Route as StangLadanRouteImport } from './routes/stang-ladan'
 import { Route as SubtraktionRouteImport } from './routes/subtraktion'
 import { Route as SudokuRouteImport } from './routes/sudoku'
 
@@ -102,6 +103,11 @@ const SankaSkeppRoute = SankaSkeppRouteImport.update({
   path: '/sanka-skepp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StangLadanRoute = StangLadanRouteImport.update({
+  id: '/stang-ladan',
+  path: '/stang-ladan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubtraktionRoute = SubtraktionRouteImport.update({
   id: '/subtraktion',
   path: '/subtraktion',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
   '/sanka-skepp': typeof SankaSkeppRoute
+  '/stang-ladan': typeof StangLadanRoute
   '/subtraktion': typeof SubtraktionRoute
   '/sudoku': typeof SudokuRoute
 }
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
   '/sanka-skepp': typeof SankaSkeppRoute
+  '/stang-ladan': typeof StangLadanRoute
   '/subtraktion': typeof SubtraktionRoute
   '/sudoku': typeof SudokuRoute
 }
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
   '/sanka-skepp': typeof SankaSkeppRoute
+  '/stang-ladan': typeof StangLadanRoute
   '/subtraktion': typeof SubtraktionRoute
   '/sudoku': typeof SudokuRoute
 }
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/pling-plong'
     | '/produktjakten'
     | '/sanka-skepp'
+    | '/stang-ladan'
     | '/subtraktion'
     | '/sudoku'
   fileRoutesByTo: FileRoutesByTo
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/pling-plong'
     | '/produktjakten'
     | '/sanka-skepp'
+    | '/stang-ladan'
     | '/subtraktion'
     | '/sudoku'
   id:
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/pling-plong'
     | '/produktjakten'
     | '/sanka-skepp'
+    | '/stang-ladan'
     | '/subtraktion'
     | '/sudoku'
   fileRoutesById: FileRoutesById
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   PlingPlongRoute: typeof PlingPlongRoute
   ProduktjaktenRoute: typeof ProduktjaktenRoute
   SankaSkeppRoute: typeof SankaSkeppRoute
+  StangLadanRoute: typeof StangLadanRoute
   SubtraktionRoute: typeof SubtraktionRoute
   SudokuRoute: typeof SudokuRoute
 }
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SankaSkeppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stang-ladan': {
+      id: '/stang-ladan'
+      path: '/stang-ladan'
+      fullPath: '/stang-ladan'
+      preLoaderRoute: typeof StangLadanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subtraktion': {
       id: '/subtraktion'
       path: '/subtraktion'
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlingPlongRoute: PlingPlongRoute,
   ProduktjaktenRoute: ProduktjaktenRoute,
   SankaSkeppRoute: SankaSkeppRoute,
+  StangLadanRoute: StangLadanRoute,
   SubtraktionRoute: SubtraktionRoute,
   SudokuRoute: SudokuRoute,
 }
