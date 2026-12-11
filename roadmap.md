@@ -10,6 +10,8 @@
 
 ## Klart i denna ändring
 
+- [ ] Algebrakapplöpning: NCM:s regler, tavelspel och utskrivbar spelplan
+
 - [x] Multiplikationsspel: Faktor- och multipelkedjan med interaktiv hundraruta och utskriftsblad
 
 - [x] Först till 21: aktivitet för smartboard och utskriftsvariant, med valen +1, +2 eller +3

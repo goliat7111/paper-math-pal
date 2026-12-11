@@ -13,6 +13,8 @@
 
 # Tekniska beslut
 
+- Algebra race uses a shared expression list and movement engine for the live game and printable numbered track, so dice values, zero resets and finish rules stay consistent.
+
 - Uppställningsbladets kolumner räknas i `setupLayout()` och placeras explicit med `gridColumn`/`gridRow`; grid-auto placerar minnessiffror fel.
 - Additionens minnessiffror räknas kolumnvis och visas i en 4 mm rad under övre strecket vid flersiffrig undre faktor.
 - Alla nuvarande och framtida hela arbetsblad och facit använder `SheetHeader` med titel, undertitel och skrivrader för namn, datum och poäng; `Snabba tal` är undantaget eftersom dess fyra övningar ska klippas isär.

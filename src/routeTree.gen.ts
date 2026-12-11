@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdditionRouteImport } from './routes/addition'
+import { Route as AlgebrakapplopningRouteImport } from './routes/algebrakapplopning'
 import { Route as BlandadeMallarRouteImport } from './routes/blandade-mallar'
 import { Route as BlockmodellenRouteImport } from './routes/blockmodellen'
 import { Route as DivisionRouteImport } from './routes/division'
@@ -43,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdditionRoute = AdditionRouteImport.update({
   id: '/addition',
   path: '/addition',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlgebrakapplopningRoute = AlgebrakapplopningRouteImport.update({
+  id: '/algebrakapplopning',
+  path: '/algebrakapplopning',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlandadeMallarRoute = BlandadeMallarRouteImport.update({
@@ -164,6 +170,7 @@ const VilketTalRoute = VilketTalRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
+  '/algebrakapplopning': typeof AlgebrakapplopningRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
+  '/algebrakapplopning': typeof AlgebrakapplopningRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
@@ -219,6 +227,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
+  '/algebrakapplopning': typeof AlgebrakapplopningRoute
   '/blandade-mallar': typeof BlandadeMallarRoute
   '/blockmodellen': typeof BlockmodellenRoute
   '/division': typeof DivisionRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/addition'
+    | '/algebrakapplopning'
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/division'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/addition'
+    | '/algebrakapplopning'
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/division'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/addition'
+    | '/algebrakapplopning'
     | '/blandade-mallar'
     | '/blockmodellen'
     | '/division'
@@ -330,6 +342,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdditionRoute: typeof AdditionRoute
+  AlgebrakapplopningRoute: typeof AlgebrakapplopningRoute
   BlandadeMallarRoute: typeof BlandadeMallarRoute
   BlockmodellenRoute: typeof BlockmodellenRoute
   DivisionRoute: typeof DivisionRoute
@@ -369,6 +382,13 @@ declare module '@tanstack/react-router' {
       path: '/addition'
       fullPath: '/addition'
       preLoaderRoute: typeof AdditionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/algebrakapplopning': {
+      id: '/algebrakapplopning'
+      path: '/algebrakapplopning'
+      fullPath: '/algebrakapplopning'
+      preLoaderRoute: typeof AlgebrakapplopningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blandade-mallar': {
@@ -538,6 +558,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdditionRoute: AdditionRoute,
+  AlgebrakapplopningRoute: AlgebrakapplopningRoute,
   BlandadeMallarRoute: BlandadeMallarRoute,
   BlockmodellenRoute: BlockmodellenRoute,
   DivisionRoute: DivisionRoute,

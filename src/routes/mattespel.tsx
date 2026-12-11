@@ -87,6 +87,10 @@ function GamesHome() {
             multipelkedjan i hundrarutan – den som inte kan göra ett drag förlorar.
           </p>
           <p>
+            <strong className="text-foreground">Algebrakapplöpning:</strong> två tärningar,
+            uttryck och tre hästar per spelare – på tavlan eller som utskrivbar spelplan.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>

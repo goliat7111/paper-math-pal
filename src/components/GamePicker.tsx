@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Anchor, Box, CircleHelp, Cog, Dice5, Dices, Grid2X2, Layers, Link2, PieChart, Search, Sparkles, Target, Trophy } from "lucide-react";
+import { Anchor, Box, CircleHelp, Cog, Dice5, Dices, Flag, Grid2X2, Layers, Link2, PieChart, Search, Sparkles, Target, Trophy } from "lucide-react";
 
 export function GamePicker() {
   const games = [
@@ -106,6 +106,13 @@ export function GamePicker() {
       to: "/multiplikationsspel",
       label: "Multiplikationsspel",
       icon: Link2,
+      color: "bg-primary hover:bg-primary/90",
+    },
+    {
+      id: "algebrakapplopning",
+      to: "/algebrakapplopning",
+      label: "Algebrakapplöpning",
+      icon: Flag,
       color: "bg-primary hover:bg-primary/90",
     },
   ] as const;
