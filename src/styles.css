@@ -700,15 +700,37 @@ body {
   .no-print {
     display: none !important;
   }
+  /* Allt utanför utskriftsområdet tas bort ur flödet och omslutande element nollställs.
+     Bladen måste ligga i sidans vanliga flöde: i ett absolut placerat område gäller inte
+     de namngivna A4-sidformaten, och då delas bladet på två sidor. */
+  body *:not(:has(.print-area)):not(.print-area):not(.print-area *) {
+    display: none !important;
+  }
+  body :has(.print-area) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
   .print-area {
-    position: absolute !important;
-    inset: 0 auto auto 0 !important;
+    position: static !important;
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     gap: 0 !important;
     display: block !important;
+    /* En rullningsbar yta (overflow: auto) hindrar bladens A4-sidformat från att gälla i utskrift. */
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
     background: var(--sheet-paper) !important;
   }
   .a4-page {

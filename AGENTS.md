@@ -21,7 +21,7 @@
 - Rutmallarnas teckenstorlek följer cellhöjden via `.hundred-grid-box` som size-container; tabeller kan inte vara size-containrar.
 - Klipplinjer: streckade linjer ritas som SVG-data-URI-bakgrunder (--cut-v/--cut-h i :root) på rutnätscontainrarna — de ligger exakt i grid-gapet (50 %/33 %/25 % vid lika rader) och korsar aldrig tabellerna. Gäller .hundred-grid-layout--2/4/6/8, .talkamrat-grid-2/-4, .talkamrat-halves (liggande) och .snabba-grid.
 - Bladsidor använder `useSheetZoom()`/`ZoomControls`; zoom 0,5–3 påverkar aldrig utskrift/PDF.
-- Direktutskrift isolerar `.print-area`; varje `.a4-page` använder namngiven stående/liggande `@page`, så skärmlayouten inte skapar extrasidor.
+- Direktutskrift tar bort allt utanför `.print-area` med `display: none` och håller området i sidans vanliga flöde (aldrig absolut placerat eller rullningsbart); annars gäller inte `.a4-page`s namngivna stående/liggande `@page` och bladet delas på två sidor.
 - Blandade övningar återanvänder räknemotorer och uppställningar för de fyra räknesätten; nivåprofiler hålls separat så facit överensstämmer med befintliga blad.
 - Slumpade decimaler i divisionsutmaningar och blandade övningar flyttar kommat lika mycket i täljare och kvot (`randomizeDecimals` i `src/lib/mixed-division.ts`); uppgifter med rest, decimal divisor eller oändlig kvot lämnas orörda så att facit och utmaningen förblir korrekta.
 - Multiplikationsuppställning och division delar en fast 3×4 A4-rutlayout med addition/subtraktion; fasta tolv uppgifter håller elevblad och facit identiska och fyller skrivytan.
