@@ -73,7 +73,7 @@ function AlgebraRacePage() {
           </>}
         </aside>
         {view === "live" && <main className="min-w-0 flex-1"><AlgebraRaceLive /><section className="mt-6 border-t pt-4"><h3 className="font-semibold">Så här spelar ni</h3><ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">{RACE_RULES.map(rule => <li key={rule}>{rule}</li>)}</ol><p className="mt-3 text-xs text-muted-foreground">Efter NCM:s Algebrakapplöpning. Spelbanan är omritad som en slingrande bana. <a className="underline" href="https://ncm.gu.se/wp-content/uploads/2022/01/3A3B_algebrakapplopning.pdf" target="_blank" rel="noreferrer">Originalets spelplan och regler</a></p></section></main>}
-        {view === "sheet" && <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto"><AlgebraRaceSheet /></main>}
+        <main {...mainProps} className={`print-area min-w-0 flex-1 flex-col items-center gap-6 overflow-auto ${view === "sheet" ? "flex" : "hidden"}`}><AlgebraRaceSheet /></main>
       </div>
       {preview && <div role="dialog" aria-modal="true" aria-label="Förhandsgranskning av PDF" className="no-print fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
         <div className="flex max-h-[95vh] w-full max-w-4xl flex-col gap-3 rounded-lg bg-background p-4">

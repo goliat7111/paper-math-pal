@@ -10,7 +10,8 @@
 
 ## Klart i denna ändring
 
-- [ ] Algebrakapplöpning: NCM:s regler, tavelspel och utskrivbar spelplan
+- [x] Algebrakapplöpning: NCM:s regler, tavelspel och utskrivbar spelplan
+- [x] Besvara var Magnus ser kreditsaldot och kontrollera det tillgängliga saldot
 
 - [x] Multiplikationsspel: Faktor- och multipelkedjan med interaktiv hundraruta och utskriftsblad
 
