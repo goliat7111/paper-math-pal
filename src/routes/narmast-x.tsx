@@ -41,14 +41,15 @@ function NarmastX() {
   const [ops, setOps] = useState<Op[]>(["+", "−", "×"]);
   const [rounds, setRounds] = useState(8);
   const [useAll, setUseAll] = useState(true);
+  const [parens, setParens] = useState(true);
   const [preview, setPreview] = useState<Awaited<ReturnType<typeof buildSheetsPdf>>>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { mainProps, zoom, setZoom, zoomStep } = useSheetZoom();
 
   const example = useMemo(
-    () => findExample(EXAMPLE_DICE.slice(0, dice), ops, target),
-    [dice, ops, target],
+    () => findExample(EXAMPLE_DICE.slice(0, dice), ops, target, parens),
+    [dice, ops, target, parens],
   );
   const toggleOp = (op: Op) =>
     setOps((cur) => {
@@ -60,7 +61,9 @@ function NarmastX() {
     `Slå ${dice} tärningar och skriv upp vad de visar.`,
     `Räkna med ${opsText}${ops.length > 1 ? " – välj ett eller flera av räknesätten" : ""}. ${
       useAll ? "Alla tärningar ska användas" : "Du väljer själv vilka tärningar du använder"
-    }, varje tärning högst en gång. Parenteser är tillåtna.`,
+    }, varje tärning högst en gång. ${
+      parens ? "Parenteser är tillåtna." : "Parenteser är inte tillåtna."
+    }`,
     `Försök komma så nära ${target} som möjligt. Skriv din uträkning och ditt resultat.`,
     `Skillnaden mellan ditt resultat och ${target} är dina poäng. Exakt ${target} ger 0 poäng.`,
     "Lägst sammanlagd poäng efter alla omgångar vinner.",
@@ -150,6 +153,19 @@ function NarmastX() {
             <input type="checkbox" checked={useAll} onChange={(e) => setUseAll(e.target.checked)} />
             Alla tärningar måste användas
           </label>
+          <div className="flex items-center justify-between gap-3 text-sm font-medium">
+            <span id="parens-label">Parenteser</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={parens}
+              aria-labelledby="parens-label"
+              onClick={() => setParens((v) => !v)}
+              className={`h-9 min-w-28 rounded-md border px-3 text-sm font-semibold ${parens ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background text-foreground hover:bg-accent"}`}
+            >
+              {parens ? "Tillåtna" : "Inte tillåtna"}
+            </button>
+          </div>
           <label className="block text-sm font-medium">
             Antal omgångar
             <select

@@ -18,6 +18,15 @@ describe("Närmast X", () => {
     expect(ex.diff).toBe(0);
     expect(ex.expression).toContain("(");
   });
+  it("utan parenteser följer exemplet räkneordningen", () => {
+    const ex = findExample([3, 5, 2], ["+", "×"], 25, false)!;
+    expect(ex.expression).not.toMatch(/[()]/);
+    // Närmast 25 utan parenteser: 3 × 5 + 2 = 17 eller 5 × 2 + 3 = 13 eller 3 × 2 + 5 = 11, 3 × 5 × 2 = 30
+    expect(ex.value).toBe(30);
+    const ex2 = findExample([3, 5, 2], ["+", "−", "×"], 13, false)!;
+    expect(ex2.value).toBe(13);
+    expect(ex2.diff).toBe(0);
+  });
   it("beskriver räknesätten i ord", () => {
     expect(describeOps(["×", "+"])).toBe("addition och multiplikation");
   });

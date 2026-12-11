@@ -20,13 +20,23 @@ function apply(a: number, op: Op, b: number): number | null {
 }
 
 /** Hittar en uträkning nära målet som använder alla tärningar en gång och bara tillåtna räknesätt.
- *  Räknar från vänster till höger (med parenteser där det behövs); division bara när den går jämnt ut. */
-export function findExample(dice: number[], ops: Op[], target: number): Example | null {
+ *  Med parenteser räknas uttrycket från vänster till höger och parenteser sätts ut där de behövs.
+ *  Utan parenteser gäller räkneordningen: × och ÷ räknas före + och −.
+ *  Division används bara när den går jämnt ut. */
+export function findExample(
+  dice: number[],
+  ops: Op[],
+  target: number,
+  parens = true,
+): Example | null {
   if (dice.length < 2 || ops.length === 0) return null;
   let best: Example | null = null;
   const used = dice.map(() => false);
-  const walk = (value: number, expr: string, low: boolean, count: number) => {
+  // done = summan av färdiga termer, term = den term som × och ÷ fortfarande verkar på.
+  // Med parenteser är done alltid 0 och term hela värdet hittills.
+  const walk = (done: number, term: number, expr: string, low: boolean, count: number) => {
     if (count === dice.length) {
+      const value = done + term;
       const diff = Math.abs(value - target);
       if (value >= 0 && (!best || diff < best.diff)) best = { dice, expression: expr, value, diff };
       return;
@@ -35,18 +45,23 @@ export function findExample(dice: number[], ops: Op[], target: number): Example 
       if (used[i]) continue;
       const d = dice[i]!;
       used[i] = true;
-      if (count === 0) walk(d, String(d), false, 1);
+      if (count === 0) walk(0, d, String(d), false, 1);
       else
         for (const op of ops) {
-          const next = apply(value, op, d);
-          if (next === null) continue;
           const strong = op === "×" || op === "÷";
-          walk(next, `${strong && low ? `(${expr})` : expr} ${op} ${d}`, !strong, count + 1);
+          if (parens) {
+            const next = apply(term, op, d);
+            if (next !== null)
+              walk(0, next, `${strong && low ? `(${expr})` : expr} ${op} ${d}`, !strong, count + 1);
+          } else if (strong) {
+            const next = apply(term, op, d);
+            if (next !== null) walk(done, next, `${expr} ${op} ${d}`, false, count + 1);
+          } else walk(done + term, op === "+" ? d : -d, `${expr} ${op} ${d}`, false, count + 1);
         }
       used[i] = false;
     }
   };
-  walk(0, "", false, 0);
+  walk(0, 0, "", false, 0);
   return best;
 }
 
