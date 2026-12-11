@@ -36,6 +36,15 @@ describe("Produktjakten", () => {
     expect(counts.size).toBe(productsForTables([2, 3]).length);
     expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(1);
   });
+  it("fördelar återstående rutor jämnt när produkterna inte går jämnt upp", () => {
+    const board = makeProductBoard(4, [2], seededRandom(12));
+    const counts = new Map<number, number>();
+    for (const product of board) counts.set(product, (counts.get(product) ?? 0) + 1);
+    const values = [...counts.values()];
+
+    expect(counts.size).toBe(productsForTables([2]).length);
+    expect(Math.max(...values) - Math.min(...values)).toBe(1);
+  });
   it("samma frö ger samma spelplan, nytt frö en ny", () => {
     const a = makeProductBoard(6, T2_10, seededRandom(1));
     expect(makeProductBoard(6, T2_10, seededRandom(1))).toEqual(a);

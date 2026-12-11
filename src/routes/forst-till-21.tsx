@@ -90,7 +90,7 @@ function TwentyOneSheet() {
   return (
     <div className="a4-page flex h-[297mm] flex-col">
       <SheetHeader title="Först till 21" subtitle="Mattespel · 2 spelare" score="" />
-      <section className="my-[4mm] rounded-[2mm] border border-sheet-ink px-[4mm] py-[3mm] text-[12px] leading-snug text-sheet-ink">
+      <section className="my-[4mm] rounded-[2mm] border border-sheet-ink px-[4mm] py-[3mm] text-[12px] leading-snug text-sheet-ink game-sheet-instructions">
         <h3 className="mb-1 text-[14px] font-bold">Så här spelar ni</h3>
         <ol className="list-decimal space-y-0.5 pl-5">
           <li>Bestäm vem som är X och vem som är O. Spelare X börjar den första omgången.</li>

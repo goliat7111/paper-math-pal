@@ -27,6 +27,68 @@ export type RuleKind =
 export type Rule = { kind: RuleKind; a: number; b: number };
 export type Machine = { type: TaskType; rule: Rule; inputs: number[]; outputs: number[] };
 
+function safeInteger(text: string): number | undefined {
+  const value = Number(text);
+  return Number.isSafeInteger(value) && Math.abs(value) <= 1000 ? value : undefined;
+}
+
+function signedTerm(sign?: string, magnitude?: string): number | undefined {
+  if (magnitude === undefined) return sign === undefined ? 0 : undefined;
+  const value = safeInteger(magnitude);
+  if (value === undefined) return undefined;
+  return sign === "-" ? -value : value;
+}
+
+function parseRuleLine(line: string): Rule | undefined {
+  const expression = line
+    .toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/[−–]/g, "-")
+    .replace(/[·×]/g, "*")
+    .replace(/^(?:y|f\(x\))=/, "");
+
+  const linear = /^([+-]?\d*)\*?x(?:([+-])(\d+))?$/.exec(expression);
+  if (!linear) return undefined;
+  const coefficient = linear[1] ?? "";
+  const k =
+    coefficient === "" || coefficient === "+"
+      ? 1
+      : coefficient === "-"
+        ? -1
+        : safeInteger(coefficient);
+  const m = signedTerm(linear[2], linear[3]);
+  if (k === undefined || k === 0 || m === undefined) return undefined;
+  if (m === 0) return { kind: "mul", a: k, b: 0 };
+  if (k === 1) return m > 0 ? { kind: "add", a: m, b: 0 } : { kind: "sub", a: -m, b: 0 };
+  return m > 0 ? { kind: "mulAdd", a: k, b: m } : { kind: "mulSub", a: k, b: -m };
+}
+
+/** Parses one linear y = ... or f(x) = ... function per line. */
+export function parseCustomRules(
+  text: string,
+  allowNegativeK = false,
+): { rules: Rule[]; errors: string[] } {
+  const rules: Rule[] = [];
+  const errors: string[] = [];
+  text.split(/\r?\n/).forEach((line, index) => {
+    if (line.trim() === "") return;
+    const rule = parseRuleLine(line);
+    if (!rule) {
+      errors.push(
+        `Rad ${index + 1}: använd formen y = kx + m med heltal för k och m; k får inte vara 0.`,
+      );
+      return;
+    }
+    const k = rule.kind === "add" || rule.kind === "sub" ? 1 : rule.a;
+    if (k < 0 && !allowNegativeK) {
+      errors.push(`Rad ${index + 1}: k är negativt. Tillåt negativa k-värden för att använda funktionen.`);
+      return;
+    }
+    rules.push(rule);
+  });
+  return { rules, errors };
+}
+
 const MINUS = "\u2212";
 const DOT = "\u00b7";
 
@@ -98,6 +160,62 @@ const range = (lo: number, hi: number, step = 1) => {
   for (let n = lo; n <= hi; n += step) out.push(n);
   return out;
 };
+
+function randomFunctionRule(stage: Stage, r: Rand, allowNegativeK: boolean): Rule {
+  if (stage === "1-3") {
+    const kind = pick(r, ["add", "sub", "mul"] as const);
+    const magnitude = int(r, 2, 12);
+    const a = kind === "mul" && allowNegativeK && r() < 0.5 ? -magnitude : magnitude;
+    return { kind, a, b: 0 };
+  }
+
+  if (stage === "4-6") {
+    const kind = pick(r, ["mulAdd", "mulSub"] as const);
+    const magnitude = int(r, 2, 5);
+    const a = allowNegativeK && r() < 0.5 ? -magnitude : magnitude;
+    return { kind, a, b: int(r, 1, 8) };
+  }
+
+  const kind = pick(r, ["mulAdd", "mulSub"] as const);
+  const magnitude = int(r, 6, 10);
+  const a = allowNegativeK && r() < 0.5 ? -magnitude : magnitude;
+  return { kind, a, b: int(r, 6, 15) };
+}
+
+/** Creates five distinct y = kx + m suggestions for the selected school stage. */
+export function generateFunctionSuggestions(
+  stage: Stage,
+  seed: number,
+  allowNegativeK = false,
+): string[] {
+  const r = seededRandom(seed);
+  const rules: Rule[] =
+    stage === "1-3"
+      ? [
+          { kind: "add", a: int(r, 2, 12), b: 0 },
+          { kind: "mul", a: allowNegativeK ? -5 : int(r, 2, 12), b: 0 },
+          { kind: "sub", a: int(r, 2, 12), b: 0 },
+        ]
+      : stage === "4-6"
+        ? [
+            { kind: "mulAdd", a: 3, b: 4 },
+            ...(allowNegativeK ? [{ kind: "mulAdd" as const, a: -2, b: 5 }] : []),
+          ]
+        : [
+            { kind: "mulAdd", a: allowNegativeK ? -8 : 8, b: 5 },
+            { kind: "mulSub", a: 6, b: 13 },
+            { kind: "mulSub", a: 9, b: 7 },
+          ];
+  const formulas = new Set(rules.map(ruleFormula));
+
+  while (formulas.size < 5) {
+    const formula = ruleFormula(randomFunctionRule(stage, r, allowNegativeK));
+    formulas.add(formula);
+  }
+
+  return [...formulas];
+}
+
 function sample(r: Rand, pool: number[], count: number): number[] {
   const rest = [...pool];
   const out: number[] = [];
@@ -139,8 +257,7 @@ function makeRule(stage: Stage, type: TaskType, r: Rand): { rule: Rule; pool: nu
   return { rule: { kind: "square", a: 1, b: pick(r, [0, 0, 1, 2, 3, 5, -1, -2, -4]) }, pool: range(-6, 10) };
 }
 
-export function makeMachine(stage: Stage, type: TaskType, r: Rand): Machine {
-  const { rule, pool } = makeRule(stage, type, r);
+function makeMachineFromRule(type: TaskType, rule: Rule, pool: number[], r: Rand): Machine {
   let inputs = sample(r, pool, ROWS_PER_MACHINE);
   if (type === "rule") {
     // De färdiga paren står i storleksordning så att mönstret går att upptäcka.
@@ -152,12 +269,27 @@ export function makeMachine(stage: Stage, type: TaskType, r: Rand): Machine {
   return { type, rule, inputs, outputs: inputs.map((x) => applyRule(rule, x)) };
 }
 
-/** Ett helt blad. Vid blandat fördelas de tre uppgiftstyperna jämnt och i slumpad ordning. */
+function makeCustomMachine(type: TaskType, rule: Rule, r: Rand): Machine {
+  const divisor = rule.kind === "div" || rule.kind === "divAdd" ? Math.max(1, Math.abs(rule.a)) : 1;
+  const pool =
+    rule.kind === "div" || rule.kind === "divAdd"
+      ? Array.from({ length: 21 }, (_, i) => i * divisor)
+      : range(0, 20);
+  return makeMachineFromRule(type, rule, pool, r);
+}
+
+export function makeMachine(stage: Stage, type: TaskType, r: Rand): Machine {
+  const { rule, pool } = makeRule(stage, type, r);
+  return makeMachineFromRule(type, rule, pool, r);
+}
+
+/** Ett helt blad. Vid blandat fördelas uppgiftstyperna jämnt; egna regler används i turordning. */
 export function makeSheet(
   stage: Stage,
   type: TaskType | "mixed",
   count: number,
   seed: number,
+  customRules: readonly Rule[] = [],
 ): Machine[] {
   const r = seededRandom(seed);
   const types: TaskType[] =
@@ -165,7 +297,12 @@ export function makeSheet(
       ? Array.from({ length: count }, (_, i) => TASK_TYPES[i % TASK_TYPES.length] as TaskType)
       : Array.from({ length: count }, () => type);
   const machines: Machine[] = [];
-  for (const t of types) {
+  for (const [index, t] of types.entries()) {
+    const customRule = customRules.length > 0 ? customRules[index % customRules.length] : undefined;
+    if (customRule) {
+      machines.push(makeCustomMachine(t, customRule, r));
+      continue;
+    }
     let machine = makeMachine(stage, t, r);
     // Undvik samma regel två gånger på bladet.
     for (let tries = 0; tries < 20 && machines.some((m) => sameRule(m.rule, machine.rule)); tries++) {

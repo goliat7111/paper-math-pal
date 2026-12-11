@@ -9,8 +9,20 @@ import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 import {
-  blanks, formatNumber, makeSheet, ruleLabel, MACHINES_PER_SHEET, ROWS_PER_MACHINE, STAGES,
-  type Machine, type Stage, type TaskType,
+  blanks,
+  formatNumber,
+  generateFunctionSuggestions,
+  makeSheet,
+  parseCustomRules,
+  ruleFormula,
+  ruleLabel,
+  MACHINES_PER_SHEET,
+  ROWS_PER_MACHINE,
+  STAGES,
+  type Machine,
+  type Rule,
+  type Stage,
+  type TaskType,
 } from "@/lib/funktionsmaskinen";
 
 export const Route = createFileRoute("/funktionsmaskinen")({
@@ -46,11 +58,95 @@ type PrintMode = (typeof PRINT_OPTIONS)[number]["value"];
 
 const selectClass = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
+function CustomFunctionEditor({
+  value,
+  onChange,
+  rules,
+  error,
+  stage,
+  allowNegativeK,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  rules: Rule[];
+  error: string;
+  stage: Stage;
+  allowNegativeK: boolean;
+}) {
+  return (
+    <section className="space-y-2 rounded-md border bg-background p-3">
+      <label htmlFor="custom-functions" className="block text-sm font-semibold">
+        Egna funktioner (en per rad)
+      </label>
+      <textarea
+        id="custom-functions"
+        rows={3}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={"y = 2x + 3\ny = 5x - 4"}
+        aria-invalid={Boolean(error)}
+        className="w-full rounded-md border border-input bg-card p-2 font-mono text-sm"
+      />
+      <p className="text-xs text-muted-foreground">
+        Skriv en funktion på formen y = kx + m per rad, till exempel y = 2x + 3 eller y = 5x − 4.
+        k får inte vara 0. k och m ska vara heltal mellan −1 000 och 1 000.
+      </p>
+      <div className="space-y-2">
+        <p className="text-sm font-semibold">
+          Nivån följer valt stadium: enkla (1–3), sammansatta (4–6), svårare (7–9).
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="w-full whitespace-normal"
+          onClick={() => {
+            const seed = Math.floor(Math.random() * 1_000_000_000);
+            const suggestions = generateFunctionSuggestions(stage, seed, allowNegativeK);
+            const existing = value.trimEnd();
+            onChange(
+              existing
+                ? `${existing}\n${suggestions.join("\n")}`
+                : suggestions.join("\n"),
+            );
+          }}
+        >
+          Skapa fem förslag för åk {stage.replace("-", "–")}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          Enkla har små tal, sammansatta har större faktorer och svårare använder större värden.
+          Negativa k-värden används bara om valet är aktiverat.
+        </p>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : (
+        rules.length > 0 && (
+          <div className="text-sm">
+            <p className="font-semibold">Funktioner som används:</p>
+            <ul className="list-disc pl-5">
+              {rules.map((rule, index) => (
+                <li key={index}>{ruleFormula(rule)}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      )}
+    </section>
+  );
+}
+
 function Funktionsmaskinen() {
   const [view, setView] = useState<"live" | "sheet">("live");
   const [stage, setStage] = useState<Stage>("1-3");
   const [type, setType] = useState<TaskType | "mixed">("mixed");
   const [own, setOwn] = useState(true);
+  const [useCustomFunctions, setUseCustomFunctions] = useState(false);
+  const [customFunctionText, setCustomFunctionText] = useState("");
+  const [allowNegativeK, setAllowNegativeK] = useState(false);
+  const [showCustomFunctions, setShowCustomFunctions] = useState(true);
   const [mode, setMode] = useState<PrintMode>("student");
   const [seed, setSeed] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -61,9 +157,22 @@ function Funktionsmaskinen() {
   const newSeed = () => setSeed(1 + Math.floor(Math.random() * 1_000_000_000));
   useEffect(newSeed, []);
 
+  const parsedCustomFunctions = useMemo(
+    () => parseCustomRules(customFunctionText, allowNegativeK),
+    [allowNegativeK, customFunctionText],
+  );
+  const customFunctionError = useCustomFunctions
+    ? parsedCustomFunctions.errors.length > 0
+      ? parsedCustomFunctions.errors.join(" ")
+      : parsedCustomFunctions.rules.length === 0
+        ? "Skriv in minst en egen funktion."
+        : ""
+    : "";
+  const activeCustomRules =
+    useCustomFunctions && !customFunctionError ? parsedCustomFunctions.rules : undefined;
   const machines = useMemo(
-    () => makeSheet(stage, type, MACHINES_PER_SHEET - (own ? 1 : 0), seed),
-    [stage, type, own, seed],
+    () => makeSheet(stage, type, MACHINES_PER_SHEET - (own ? 1 : 0), seed, activeCustomRules),
+    [stage, type, own, seed, activeCustomRules],
   );
 
   async function exportPdf() {
@@ -87,6 +196,15 @@ function Funktionsmaskinen() {
             <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>1. På tavlan</Button>
             <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>2. Elevblad</Button>
           </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4"
+              checked={useCustomFunctions}
+              onChange={(event) => setUseCustomFunctions(event.target.checked)}
+            />
+            <span>Använd egna funktioner</span>
+          </label>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Stadium</legend>
             <div className="grid grid-cols-3 gap-2">
@@ -96,8 +214,49 @@ function Funktionsmaskinen() {
                 </Button>
               ))}
             </div>
-            <p className="text-sm text-muted-foreground">{STAGE_INFO[stage]}</p>
+            <p className="text-sm text-muted-foreground">
+              {useCustomFunctions
+                ? "Egna funktioner följer y = kx + m. Förslagens nivå följer valt stadium."
+                : STAGE_INFO[stage]}
+            </p>
           </fieldset>
+          {useCustomFunctions && (
+            <>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4"
+                  checked={allowNegativeK}
+                  onChange={(event) => setAllowNegativeK(event.target.checked)}
+                />
+                <span>Tillåt negativa värden på k</span>
+              </label>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full whitespace-normal"
+                aria-expanded={showCustomFunctions}
+                onClick={() => setShowCustomFunctions((visible) => !visible)}
+              >
+                {showCustomFunctions ? "Dölj egna funktioner" : "Visa egna funktioner"}
+              </Button>
+              {showCustomFunctions && (
+                <CustomFunctionEditor
+                  value={customFunctionText}
+                  onChange={setCustomFunctionText}
+                  rules={parsedCustomFunctions.rules}
+                  error={customFunctionError}
+                  stage={stage}
+                  allowNegativeK={allowNegativeK}
+                />
+              )}
+              {!showCustomFunctions && customFunctionError && (
+                <p role="alert" className="text-sm text-destructive">
+                  Egna funktioner behöver rättas. Visa dem för att se felet.
+                </p>
+              )}
+            </>
+          )}
           {view === "live" && <p className="text-sm text-muted-foreground">Övning 1 – läraren kör maskinen på smartboarden: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den.</p>}
           {view === "sheet" && <>
           <p className="text-sm text-muted-foreground">Övning 2 – utskrivna blad med olika in- och utdata som eleverna löser tillsammans.</p>
@@ -117,19 +276,58 @@ function Funktionsmaskinen() {
               {PRINT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </label>
-          <Button variant="secondary" className="w-full" onClick={newSeed}><Shuffle />Ny slumpad variant</Button>
+          <Button
+            variant="secondary"
+            className="w-full"
+            disabled={Boolean(customFunctionError)}
+            onClick={newSeed}
+          >
+            <Shuffle />Ny slumpad variant
+          </Button>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <div className="space-y-2">
-            <Button variant="outline" className="h-auto w-full whitespace-normal" disabled={busy} onClick={exportPdf}><Download />{busy ? "Skapar PDF…" : "Förhandsgranska & ladda ner PDF"}</Button>
-            <Button className="w-full" onClick={() => window.print()}><Printer />Skriv ut</Button>
+            <Button
+              variant="outline"
+              className="h-auto w-full whitespace-normal"
+              disabled={busy || Boolean(customFunctionError)}
+              onClick={exportPdf}
+            >
+              <Download />
+              {busy ? "Skapar PDF…" : "Förhandsgranska & ladda ner PDF"}
+            </Button>
+            <Button
+              className="w-full"
+              disabled={Boolean(customFunctionError)}
+              onClick={() => window.print()}
+            >
+              <Printer />
+              Skriv ut
+            </Button>
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </>}
         </aside>
-        {view === "live" && <main className="min-w-0 flex-1"><FunctionMachineLive stage={stage} setStage={setStage} /></main>}
+        {view === "live" && (
+          <main className="min-w-0 flex-1">
+            <FunctionMachineLive
+              stage={stage}
+              setStage={setStage}
+              {...(activeCustomRules ? { customRules: activeCustomRules } : {})}
+              useCustomRules={useCustomFunctions}
+            />
+          </main>
+        )}
         {view === "sheet" && <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
-          {mode !== "key" && <Sheet stage={stage} machines={machines} own={own} answers={false} />}
-          {mode !== "student" && <Sheet stage={stage} machines={machines} own={own} answers />}
+          {customFunctionError ? (
+            <p role="alert" className="text-sm text-destructive">
+              Korrigera funktionerna i inställningarna för att skapa bladet.
+            </p>
+          ) : (
+            <>
+              {mode !== "key" && <Sheet stage={stage} machines={machines} own={own} answers={false} customFunctions={useCustomFunctions} />}
+              {mode !== "student" && <Sheet stage={stage} machines={machines} own={own} answers customFunctions={useCustomFunctions} />}
+            </>
+          )}
         </main>}
       </div>
       {preview && <div role="dialog" aria-modal="true" aria-label="Förhandsgranskning av PDF" className="no-print fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
@@ -143,13 +341,13 @@ function Funktionsmaskinen() {
   );
 }
 
-function Sheet({ stage, machines, own, answers }: { stage: Stage; machines: Machine[]; own: boolean; answers: boolean }) {
-  const formula = stage === "7-9";
+function Sheet({ stage, machines, own, answers, customFunctions }: { stage: Stage; machines: Machine[]; own: boolean; answers: boolean; customFunctions: boolean }) {
+  const formula = stage === "7-9" || customFunctions;
   const total = machines.length + (own ? 1 : 0);
   return (
     <div className="a4-page flex h-[297mm] flex-col" data-sheet={answers ? "key" : "student"}>
       <SheetHeader title={answers ? "Funktionsmaskinen – facit" : "Funktionsmaskinen"} subtitle={STAGE_LABELS[stage]} score={answers ? "" : `/ ${total}`} />
-      <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink">
+      <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink game-sheet-instructions">
         <h3 className="mb-1 text-[14px] font-bold">Så här fungerar maskinen</h3>
         <ol className="list-decimal space-y-0.5 pl-5">
           <li>Ett tal går in i maskinen. Maskinen gör alltid samma sak med talet – det är maskinens regel.</li>
@@ -159,7 +357,7 @@ function Sheet({ stage, machines, own, answers }: { stage: Stage; machines: Mach
         </ol>
       </section>
       <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-[4mm]">
-        {machines.map((m, i) => <MachineBox key={i} n={i + 1} machine={m} stage={stage} answers={answers} />)}
+        {machines.map((m, i) => <MachineBox key={i} n={i + 1} machine={m} stage={stage} formula={formula} answers={answers} />)}
         {own && <OwnMachine n={total} formula={formula} />}
       </div>
     </div>
@@ -203,8 +401,7 @@ function Frame({ n, heading, children }: { n: number; heading: string; children:
   );
 }
 
-function MachineBox({ n, machine, stage, answers }: { n: number; machine: Machine; stage: Stage; answers: boolean }) {
-  const formula = stage === "7-9";
+function MachineBox({ n, machine, stage, formula, answers }: { n: number; machine: Machine; stage: Stage; formula: boolean; answers: boolean }) {
   const empty = blanks(machine);
   const hidden = machine.type === "rule";
   const cells = machine.inputs.map((x, i) => {
@@ -218,9 +415,9 @@ function MachineBox({ n, machine, stage, answers }: { n: number; machine: Machin
   });
   return (
     <Frame n={n} heading={HEADINGS[machine.type]}>
-      <MachineGraphic formula={formula} label={hidden && !answers ? "?" : ruleLabel(machine.rule, stage)} answer={hidden && answers} />
+      <MachineGraphic formula={formula} label={hidden && !answers ? "?" : formula ? ruleFormula(machine.rule) : ruleLabel(machine.rule, stage)} answer={hidden && answers} />
       <ValueTable formula={formula} cells={cells} />
-      <p className="text-[12px]">{hidden ? (answers ? <>Regel: <span className="font-bold text-sheet-answer">{ruleLabel(machine.rule, stage)}</span></> : formula ? "Regel:  y = ______________________" : "Regel: ________________________") : "\u00a0"}</p>
+      <p className="text-[12px]">{hidden ? (answers ? <>Regel: <span className="font-bold text-sheet-answer">{formula ? ruleFormula(machine.rule) : ruleLabel(machine.rule, stage)}</span></> : formula ? "Regel:  y = ______________________" : "Regel: ________________________") : "\u00a0"}</p>
     </Frame>
   );
 }

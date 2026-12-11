@@ -88,7 +88,7 @@ function MultiplicationChainSheet() {
   return (
     <div className="a4-page flex h-[297mm] flex-col">
       <SheetHeader title="Faktor- och multipelkedjan" subtitle="Multiplikationsspel · 2 spelare" score="" />
-      <section className="my-[3mm] rounded-[2mm] border border-sheet-ink px-[4mm] py-[2.5mm] text-[11.5px] leading-snug text-sheet-ink">
+      <section className="my-[3mm] rounded-[2mm] border border-sheet-ink px-[4mm] py-[2.5mm] text-[11.5px] leading-snug text-sheet-ink game-sheet-instructions">
         <h3 className="mb-1 text-[14px] font-bold">Så här spelar ni</h3>
         <ol className="list-decimal space-y-0.5 pl-5">
           <li>Bestäm vem som är X och vem som är O. Spelare X börjar med att stryka ett jämnt tal under 50.</li>

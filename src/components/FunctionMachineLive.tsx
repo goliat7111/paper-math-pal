@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Delete, Eye, EyeOff, Maximize, Minimize, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { applyRule, makeSheet, ruleLabel, STAGES, type Stage } from "@/lib/funktionsmaskinen";
+import {
+  applyRule,
+  makeSheet,
+  ruleLabel,
+  ruleFormula,
+  STAGES,
+  type Rule,
+  type Stage,
+} from "@/lib/funktionsmaskinen";
 
 type Try = { input: number; output: number; shown: boolean };
 
@@ -14,9 +22,19 @@ export function formatLive(n: number): string {
 /** Maskinen som läraren kör inför klassen: stoppa in tal, se vad som kommer ut, avslöja regeln. */
 const KEYS = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "\u2212", "0", ","] as const;
 
-export function FunctionMachineLive({ stage, setStage }: { stage: Stage; setStage: (s: Stage) => void }) {
+export function FunctionMachineLive({
+  stage,
+  setStage,
+  customRules,
+  useCustomRules = false,
+}: {
+  stage: Stage;
+  setStage: (s: Stage) => void;
+  customRules?: readonly Rule[];
+  useCustomRules?: boolean;
+}) {
   const [full, setFull] = useState(false);
-  const formula = stage === "7-9";
+  const formula = stage === "7-9" || useCustomRules;
   const [seed, setSeed] = useState(1);
   const [tries, setTries] = useState<Try[]>([]);
   const [value, setValue] = useState("");
@@ -27,6 +45,12 @@ export function FunctionMachineLive({ stage, setStage }: { stage: Stage; setStag
   const reset = () => { setTries([]); setRevealed(false); setValue(""); setError(""); };
   const newMachine = () => { setSeed(1 + Math.floor(Math.random() * 1_000_000_000)); reset(); };
   useEffect(newMachine, [stage]);
+  useEffect(() => {
+    setTries([]);
+    setRevealed(false);
+    setValue("");
+    setError("");
+  }, [customRules]);
 
   // Helskärm för smartboard: sidan täcker skärmen och webbläsarens helskärm slås på om det går.
   useEffect(() => {
@@ -49,8 +73,13 @@ export function FunctionMachineLive({ stage, setStage }: { stage: Stage; setStag
     return v.length >= 8 ? v : v + key;
   });
 
-  const rule = useMemo(() => makeSheet(stage, "rule", 1, seed)[0]?.rule, [stage, seed]);
-  if (!rule) return null;
+  const rule = useMemo(() => {
+    if (useCustomRules) {
+      if (!customRules?.length) return undefined;
+      return customRules[Math.abs(seed) % customRules.length];
+    }
+    return makeSheet(stage, "rule", 1, seed)[0]?.rule;
+  }, [customRules, seed, stage, useCustomRules]);
   const last = tries[tries.length - 1];
   const waiting = last !== undefined && !last.shown;
 
@@ -71,8 +100,8 @@ export function FunctionMachineLive({ stage, setStage }: { stage: Stage; setStag
         {full && <div className="flex items-center gap-2" role="group" aria-label="Stadium">
           {STAGES.map((s) => <Button key={s} size="lg" variant={stage === s ? "default" : "outline"} aria-pressed={stage === s} onClick={() => setStage(s)}>Åk {s.replace("-", "–")}</Button>)}
         </div>}
-        <Button variant="secondary" onClick={newMachine}><Shuffle />Ny maskin</Button>
-        <Button variant="outline" onClick={() => setRevealed((v) => !v)}>{revealed ? <EyeOff /> : <Eye />}{revealed ? "Dölj regeln" : "Visa regeln"}</Button>
+        <Button variant="secondary" disabled={!rule} onClick={newMachine}><Shuffle />Ny maskin</Button>
+        <Button variant="outline" disabled={!rule} onClick={() => setRevealed((v) => !v)}>{revealed ? <EyeOff /> : <Eye />}{revealed ? "Dölj regeln" : "Visa regeln"}</Button>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="size-4" checked={guessFirst} onChange={(e) => setGuessFirst(e.target.checked)} />
           Klassen gissar först
@@ -80,7 +109,7 @@ export function FunctionMachineLive({ stage, setStage }: { stage: Stage; setStag
         <Button className="ml-auto" onClick={toggleFull}>{full ? <Minimize /> : <Maximize />}{full ? "Stäng helskärm" : "Helskärm för smartboard"}</Button>
       </div>
 
-      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)_auto_minmax(0,1fr)]">
+      {rule && <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)_auto_minmax(0,1fr)]">
         <form onSubmit={insert} className="space-y-2 text-center">
           <label htmlFor="machine-in" className="block text-lg font-semibold">{formula ? "x (in)" : "In"}</label>
           <input id="machine-in" inputMode="decimal" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)}
@@ -95,7 +124,7 @@ export function FunctionMachineLive({ stage, setStage }: { stage: Stage; setStag
         </form>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
         <div data-live-rule className={`mt-9 flex min-h-32 items-center justify-center rounded-2xl border-4 border-foreground bg-secondary px-4 py-6 text-center text-3xl font-bold ${full ? "sm:text-6xl" : "sm:text-4xl"}`}>
-          {revealed ? ruleLabel(rule, stage) : "?"}
+          {revealed ? (useCustomRules ? ruleFormula(rule) : ruleLabel(rule, stage)) : "?"}
         </div>
         <span aria-hidden className="hidden pt-16 text-5xl md:block">→</span>
         <div className="space-y-2 text-center">
@@ -105,25 +134,44 @@ export function FunctionMachineLive({ stage, setStage }: { stage: Stage; setStag
           </div>
           <Button variant="outline" className="w-full" disabled={!waiting} onClick={showLast}>Visa vad som kommer ut</Button>
         </div>
-      </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      </div>}
+      {rule && error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-lg font-semibold">Det här har vi provat</h3>
-          <Button variant="ghost" size="sm" disabled={tries.length === 0} onClick={reset}>Rensa tabellen</Button>
-        </div>
-        {tries.length === 0
-          ? <p className="text-muted-foreground">Skriv ett tal i rutan In och tryck på Stoppa in.</p>
-          : <div className="flex flex-wrap gap-2">
+      {rule && (
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-lg font-semibold">Det här har vi provat</h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={tries.length === 0}
+              onClick={reset}
+            >
+              Rensa tabellen
+            </Button>
+          </div>
+          {tries.length === 0 ? (
+            <p className="text-muted-foreground">
+              Skriv ett tal i rutan In och tryck på Stoppa in.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
               {tries.map((t, i) => (
-                <div key={i} data-live-try className={`overflow-hidden rounded-md border text-center font-semibold ${full ? "min-w-28 text-4xl" : "min-w-20 text-2xl"}`}>
+                <div
+                  key={i}
+                  data-live-try
+                  className={`overflow-hidden rounded-md border text-center font-semibold ${full ? "min-w-28 text-4xl" : "min-w-20 text-2xl"}`}
+                >
                   <div className="border-b bg-muted px-3 py-1">{formatLive(t.input)}</div>
-                  <div className="px-3 py-1 text-primary">{t.shown ? formatLive(t.output) : "?"}</div>
+                  <div className="px-3 py-1 text-primary">
+                    {t.shown ? formatLive(t.output) : "?"}
+                  </div>
                 </div>
               ))}
-            </div>}
-      </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -18,16 +18,17 @@ import {
 export const Route = createFileRoute("/produktjakten")({
   head: () => ({
     meta: [
-      { title: "Produktjakten – Räknebladet" },
+      { title: "Produktjakten - 4-i-rad" },
       {
         name: "description",
         content:
-          "Produktjakten: fyra-i-rad med produkter ur multiplikationstabellerna. Välj tabeller och rutnät och skriv ut spelplan med regler på A4.",
+          "Produktjakten - 4-i-rad: spela fyra i rad med produkter ur multiplikationstabellerna. Välj tabeller och rutnät och skriv ut spelplan med regler på A4.",
       },
-      { property: "og:title", content: "Produktjakten – Räknebladet" },
+      { property: "og:title", content: "Produktjakten - 4-i-rad" },
       {
         property: "og:description",
-        content: "Skriv ut slumpade eller tomma spelplaner för multiplikationsspelet Produktjakten.",
+        content:
+          "Skriv ut slumpade eller tomma spelplaner för multiplikationsspelet Produktjakten - 4-i-rad.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/produktjakten")({
 
 function Produktjakten() {
   const [size, setSize] = useState(6);
+  const [boardCount, setBoardCount] = useState(1);
   const [tables, setTables] = useState<number[]>([2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const [blank, setBlank] = useState(false);
   const [seed, setSeed] = useState(1);
@@ -49,10 +51,11 @@ function Produktjakten() {
   const newSeed = () => setSeed(1 + Math.floor(Math.random() * 1_000_000_000));
   useEffect(newSeed, []);
 
-  const board = useMemo(
-    () => makeProductBoard(size, tables, seededRandom(seed)),
-    [size, tables, seed],
-  );
+  const boards = useMemo(() => {
+    const random = seededRandom(seed);
+    return Array.from({ length: boardCount }, () => makeProductBoard(size, tables, random));
+  }, [size, tables, seed, boardCount]);
+  const board = boards[0] ?? [];
   const toggleTable = (t: number) =>
     setTables((cur) => {
       const next = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t];
@@ -61,6 +64,7 @@ function Produktjakten() {
 
   const tablesText = describeTables(tables);
   const tableWord = tables.length === 1 ? `tabell ${tablesText}` : `tabellerna ${tablesText}`;
+  const boardLabel = boardCount === 1 ? "spelplan" : "spelplaner";
   const products = productsForTables(tables);
   // Exempel: den produkt på planen som kan bildas på flest sätt.
   const exampleProduct = (blank ? products : board).reduce(
@@ -73,7 +77,9 @@ function Produktjakten() {
     .join(" eller ");
   const rules = [
     ...(blank
-      ? [`Fyll först i varje ruta med en produkt ur ${tableWord}. Samma produkt får stå i flera rutor.`]
+      ? [
+          `Fyll först i varje ruta med en produkt ur ${tableWord}. Samma produkt får stå i flera rutor.`,
+        ]
       : []),
     "Spela två och två. Välj varsin färg eller varsitt tecken, till exempel X och O.",
     `Välj en ruta och säg en multiplikation ur ${tableWord} som ger produkten i rutan, till exempel ${exampleProduct} = ${exampleText}.`,
@@ -114,7 +120,7 @@ function Produktjakten() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
-          <h2 className="font-display text-xl font-semibold">Produktjakten</h2>
+          <h2 className="font-display text-xl font-semibold">Produktjakten - 4-i-rad</h2>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Spelplan</legend>
             <div className="flex flex-wrap gap-2">
@@ -150,6 +156,20 @@ function Produktjakten() {
               ))}
             </select>
           </label>
+          <label className="block text-sm font-medium">
+            Antal spelplaner
+            <select
+              className="mt-2 block w-auto rounded-md border bg-background p-2"
+              value={boardCount}
+              onChange={(e) => setBoardCount(Number(e.target.value))}
+            >
+              {[1, 4, 8].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Tabeller</legend>
             <div className="flex flex-wrap gap-2">
@@ -170,7 +190,7 @@ function Produktjakten() {
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           {!blank && (
             <button className={actionClass} onClick={newSeed}>
-              Ny slumpad spelplan
+              {boardCount === 1 ? "Ny slumpad spelplan" : "Nya slumpade spelplaner"}
             </button>
           )}
           <button className={actionClass} disabled={busy} onClick={exportPdf}>
@@ -188,46 +208,48 @@ function Produktjakten() {
           {...mainProps}
           className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto"
         >
-          <div className="a4-page flex flex-col" style={{ height: "297mm" }}>
-            <SheetHeader
-              title="Produktjakten"
-              subtitle={`Mattespel · fyra i rad · ${tableWord}`}
-              score=""
-            />
-            <section className="mt-[5mm] rounded-md border border-sheet-ink px-[5mm] py-[3mm] text-[12.5px] leading-snug text-sheet-ink">
-              <h3 className="mb-1 text-[14px] font-bold">Så här spelar ni</h3>
-              <ol className="list-decimal space-y-0.5 pl-5">
-                {rules.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ol>
-            </section>
-            <div
-              className="mt-[5mm] flex min-h-0 flex-1 items-start justify-center"
-              style={{ containerType: "size" }}
-            >
+          {boards.map((pageBoard, pageIndex) => (
+            <div key={pageIndex} className="a4-page flex flex-col" style={{ height: "297mm" }}>
+              <SheetHeader
+                title="Produktjakten - 4-i-rad"
+                subtitle={`Mattespel · fyra i rad · ${tableWord}`}
+                score=""
+              />
+              <section className="mt-[5mm] rounded-md border border-sheet-ink px-[5mm] py-[3mm] text-[12.5px] leading-snug text-sheet-ink game-sheet-instructions">
+                <h3 className="mb-1 text-[14px] font-bold">Så här spelar ni</h3>
+                <ol className="list-decimal space-y-0.5 pl-5">
+                  {rules.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ol>
+              </section>
               <div
-                data-testid="product-board"
-                className="grid border-2 border-sheet-ink text-sheet-ink"
-                style={{
-                  width: "min(100cqw, 100cqh)",
-                  height: "min(100cqw, 100cqh)",
-                  gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
-                  gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
-                  fontSize: `calc(min(100cqw, 100cqh) / ${size} * 0.42)`,
-                }}
+                className="mt-[5mm] flex min-h-0 flex-1 items-start justify-center"
+                style={{ containerType: "size" }}
               >
-                {Array.from({ length: size * size }, (_, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-center border border-sheet-ink font-bold leading-none"
-                  >
-                    {blank ? "" : board[i]}
-                  </div>
-                ))}
+                <div
+                  data-testid="product-board"
+                  className="grid border-2 border-sheet-ink text-sheet-ink"
+                  style={{
+                    width: "min(100cqw, 100cqh)",
+                    height: "min(100cqw, 100cqh)",
+                    gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+                    gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
+                    fontSize: `calc(min(100cqw, 100cqh) / ${size} * 0.42)`,
+                  }}
+                >
+                  {Array.from({ length: size * size }, (_, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-center border border-sheet-ink font-bold leading-none"
+                    >
+                      {blank ? "" : pageBoard[i]}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          ))}
         </main>
       </div>
       {preview && (
@@ -246,7 +268,10 @@ function Produktjakten() {
             <button
               className={actionClass}
               onClick={() =>
-                saveBlob(preview.blob, `produktjakten-${size}x${size}${blank ? "-tom" : ""}`)
+                saveBlob(
+                  preview.blob,
+                  `produktjakten-4-i-rad-${boardCount}-${boardLabel}-${size}x${size}${blank ? "-tom" : ""}`,
+                )
               }
             >
               Ladda ner PDF

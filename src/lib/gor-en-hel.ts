@@ -54,3 +54,11 @@ export function boardPosition(index: number, columns = 6) {
     column: row % 2 === 0 ? offset + 1 : columns - offset,
   };
 }
+
+export function boardConnections(columns = 6) {
+  return Array.from({ length: BOARD_FRACTIONS.length }, (_, index) => {
+    const from = boardPosition(index, columns);
+    const to = boardPosition(index + 1, columns);
+    return { from, to, turns: from.row !== to.row };
+  });
+}

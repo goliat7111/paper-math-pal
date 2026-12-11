@@ -37,7 +37,8 @@ export const Route = createFileRoute("/narmast-x")({
 
 function NarmastX() {
   const [target, setTarget] = useState(24);
-  const [dice, setDice] = useState(3);
+  const [direction, setDirection] = useState<"up" | "down">("up");
+  const [dice, setDice] = useState(4);
   const [ops, setOps] = useState<Op[]>(["+", "−", "×"]);
   const [rounds, setRounds] = useState(8);
   const [useAll, setUseAll] = useState(true);
@@ -57,6 +58,9 @@ function NarmastX() {
       return next.length === 0 ? cur : ALL_OPS.filter((o) => next.includes(o));
     });
   const opsText = describeOps(ops);
+  const startValue = direction === "up" ? 0 : target;
+  const goal = direction === "up" ? target : 0;
+  const printTitle = direction === "up" ? `Från 0 till ${target}` : `Från ${target} till 0`;
   const rules = [
     `Slå ${dice} tärningar och skriv upp vad de visar.`,
     `Räkna med ${opsText}${ops.length > 1 ? " – välj ett eller flera av räknesätten" : ""}. ${
@@ -64,9 +68,11 @@ function NarmastX() {
     }, varje tärning högst en gång. ${
       parens ? "Parenteser är tillåtna." : "Parenteser är inte tillåtna."
     }`,
-    `Försök komma så nära ${target} som möjligt. Skriv din uträkning och ditt resultat.`,
-    `Skillnaden mellan ditt resultat och ${target} är dina poäng. Exakt ${target} ger 0 poäng.`,
-    "Lägst sammanlagd poäng efter alla omgångar vinner.",
+    direction === "up"
+      ? "Börja på 0 och lägg tärningarnas resultat till ditt aktuella tal."
+      : `Börja på ${target} och dra tärningarnas resultat från ditt aktuella tal.`,
+    `Försök nå ${goal}. Skriv ditt tal före och efter varje omgång.`,
+    `Efter sista omgången är avståndet till ${goal} dina poäng. Exakt ${goal} ger 0 poäng. Lägst poäng vinner.`,
   ];
 
   const actionClass =
@@ -82,7 +88,7 @@ function NarmastX() {
       setBusy(false);
     }
   }
-  const cols = `10mm ${dice * 9 + 4}mm minmax(0, 1fr) 22mm 22mm`;
+  const cols = `10mm 20mm ${dice * 9 + 4}mm minmax(0, 1fr) 22mm 20mm`;
 
   return (
     <div className="min-h-screen bg-background">
@@ -101,7 +107,7 @@ function NarmastX() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-xl border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
-          <h2 className="font-display text-xl font-semibold">Närmast {target}</h2>
+          <h2 className="font-display text-xl font-semibold">Närmast X</h2>
           <div className="flex gap-4">
             <label className="block text-sm font-medium">
               Talet X
@@ -131,6 +137,17 @@ function NarmastX() {
               </select>
             </label>
           </div>
+          <label className="block text-sm font-medium">
+            Spelvariant
+            <select
+              className="mt-2 block w-full rounded-md border bg-background p-2"
+              value={direction}
+              onChange={(e) => setDirection(e.target.value === "down" ? "down" : "up")}
+            >
+              <option value="up">Från 0 till X</option>
+              <option value="down">Från X till 0</option>
+            </select>
+          </label>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Räknesätt</legend>
             <div className="flex flex-wrap gap-2">
@@ -197,12 +214,8 @@ function NarmastX() {
           className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto"
         >
           <div className="a4-page flex flex-col" style={{ height: "297mm" }}>
-            <SheetHeader
-              title={`Närmast ${target}`}
-              subtitle={`Mattespel · ${dice} tärningar`}
-              score="p"
-            />
-            <section className="mt-[5mm] rounded-md border border-sheet-ink px-[5mm] py-[3mm] text-[12.5px] leading-snug text-sheet-ink">
+            <SheetHeader title={printTitle} subtitle={`Mattespel · ${dice} tärningar`} score="p" />
+            <section className="mt-[5mm] rounded-md border border-sheet-ink px-[5mm] py-[3mm] text-[12.5px] leading-snug text-sheet-ink game-sheet-instructions">
               <h3 className="mb-1 text-[14px] font-bold">Så här spelar du</h3>
               <ol className="list-decimal space-y-0.5 pl-5">
                 {rules.map((r) => (
@@ -213,9 +226,17 @@ function NarmastX() {
                 <p className="mt-2 border-t border-sheet-ink/40 pt-2">
                   <strong>Exempel:</strong> Tärningarna visar {example.dice.join(", ")}.{" "}
                   <span className="whitespace-nowrap font-semibold">
-                    {example.expression} = {example.value}
+                    {direction === "up"
+                      ? `${startValue} + (${example.expression}) = ${startValue + example.value}`
+                      : `${startValue} − (${example.expression}) = ${startValue - example.value}`}
                   </span>
-                  . Skillnad till {target}: <strong>{example.diff} poäng</strong>.
+                  . Avstånd till {goal}:{" "}
+                  <strong>
+                    {Math.abs(
+                      goal - (direction === "up" ? example.value : startValue - example.value),
+                    )}
+                  </strong>
+                  .
                 </p>
               )}
             </section>
@@ -226,10 +247,11 @@ function NarmastX() {
               >
                 {[
                   "Nr",
+                  "Tal före",
                   "Tärningarna visade",
                   "Så här räknade jag",
-                  "Mitt resultat",
-                  `Skillnad till ${target}`,
+                  "Tal efter",
+                  `Avstånd till ${goal}`,
                 ].map((h, i) => (
                   <div
                     key={h}
@@ -248,6 +270,9 @@ function NarmastX() {
                   <div className="flex items-center justify-center text-[15px] font-bold">
                     {r + 1}
                   </div>
+                  <div className="flex items-center justify-center border-l border-sheet-ink">
+                    {r === 0 ? startValue : ""}
+                  </div>
                   <div className="flex items-center justify-center gap-[1mm] border-l border-sheet-ink">
                     {Array.from({ length: dice }, (_, d) => (
                       <span
@@ -263,10 +288,10 @@ function NarmastX() {
               ))}
               <div
                 className="grid border-x border-b border-sheet-ink"
-                style={{ gridTemplateColumns: "minmax(0, 1fr) 22mm" }}
+                style={{ gridTemplateColumns: "minmax(0, 1fr) 20mm" }}
               >
                 <div className="flex items-center justify-end px-[3mm] py-[3.5mm] text-[13px] font-bold">
-                  Sammanlagd skillnad (mina poäng):
+                  Slutpoäng (avstånd till målet):
                 </div>
                 <div className="border-l-2 border-sheet-ink" />
               </div>

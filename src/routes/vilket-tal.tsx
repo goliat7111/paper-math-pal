@@ -61,7 +61,7 @@ function VilketTal() {
         <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
           <div className="a4-page flex h-[297mm] flex-col">
             <SheetHeader title="Vilket tal tänker jag på?" subtitle="Delbarhet · logiskt resonemang" score="" />
-            <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink">
+            <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink game-sheet-instructions">
               <h3 className="mb-1 text-[14px] font-bold">Så här spelar ni</h3>
               <ol className="list-decimal space-y-0.5 pl-5">
                 <li>Spela två och två. En av er väljer ett hemligt tal mellan 1 och {SECRET_MAX} och skriver det på en lapp.</li>
@@ -78,7 +78,7 @@ function VilketTal() {
                   {SECRET_NUMBERS.map((n) => <span key={n} data-number className="flex items-center justify-center border-b border-r border-sheet-ink text-[15px]">{n}</span>)}
                 </div>
               </div>
-              <div className="text-[11.5px] leading-snug">
+              <div className="text-[11.5px] leading-snug game-sheet-instructions">
                 <h3 className="mb-[1mm] text-[12px] font-bold">Förslag på frågor</h3>
                 <ul className="list-disc space-y-[1.5mm] pl-4">
                   {QUESTION_IDEAS.map((q) => <li key={q}>{q}</li>)}

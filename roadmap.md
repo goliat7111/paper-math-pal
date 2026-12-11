@@ -37,6 +37,6 @@
 
 - [x] Addition och subtraktion (med/utan växling, heltal/decimaltal, färdig uppställning/tom ruta)
 - Mattespel: Närmast X – tärningsspel med valbart måltal, antal tärningar, räknesätt, regler och elevprotokoll på A4
-- Mattespel: Produktjakten – fyra-i-rad med produkter ur valda tabeller, rutnät 4×4–10×10, slumpad eller tom spelplan, regler på bladet
+- Mattespel: Produktjakten - 4-i-rad med produkter ur valda tabeller, rutnät 4×4–10×10, slumpad eller tom spelplan, regler på bladet
 - Mattespel: Stäng lådan – gemensam spelplan 1–12, två tärningar, tre sätt att välja talkombinationer, regler och exempel på A4
 - Mattespel: Gör en hel – bråkbana med 31 rutor, särskild tärning, regler och mål som kräver exakt 2/3 till 3/9

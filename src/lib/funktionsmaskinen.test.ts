@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  applyRule, blanks, makeSheet, ruleFormula, ruleLabel, ROWS_PER_MACHINE, STAGES, TASK_TYPES,
+  applyRule,
+  blanks,
+  generateFunctionSuggestions,
+  makeSheet,
+  parseCustomRules,
+  ruleFormula,
+  ruleLabel,
+  ROWS_PER_MACHINE,
+  STAGES,
+  TASK_TYPES,
 } from "./funktionsmaskinen";
 
 describe("Funktionsmaskinen", () => {
@@ -49,5 +58,73 @@ describe("Funktionsmaskinen", () => {
 
   it("samma frö ger samma blad", () => {
     expect(makeSheet("7-9", "mixed", 6, 42)).toEqual(makeSheet("7-9", "mixed", 6, 42));
+  });
+
+  it("tolkar egna funktioner och använder dem oavsett stadium", () => {
+    const parsed = parseCustomRules("y = 2x + 3\nf(x) = -2x + 1\ny = 3x - 2", true);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rules).toEqual([
+      { kind: "mulAdd", a: 2, b: 3 },
+      { kind: "mulAdd", a: -2, b: 1 },
+      { kind: "mulSub", a: 3, b: 2 },
+    ]);
+
+    const machines = makeSheet("1-3", "forward", 3, 5, parsed.rules);
+    expect(machines.map((machine) => machine.rule)).toEqual(parsed.rules);
+    for (const machine of machines) {
+      expect(new Set(machine.inputs).size).toBe(ROWS_PER_MACHINE);
+      machine.inputs.forEach((input, index) => {
+        expect(machine.outputs[index]).toBe(applyRule(machine.rule, input));
+      });
+    }
+  });
+
+  it("rapporterar egna funktioner som inte stöds", () => {
+    const parsed = parseCustomRules("y = 2x + 3\nx/0\nx/2\n2(x + 1)\nz + 4\nx²");
+    expect(parsed.rules).toEqual([{ kind: "mulAdd", a: 2, b: 3 }]);
+    expect(parsed.errors).toHaveLength(5);
+  });
+
+  it("kräver att negativa k-värden aktiveras", () => {
+    const formula = "y = -2x + 3";
+    expect(parseCustomRules(formula).rules).toEqual([]);
+    expect(parseCustomRules(formula).errors).toHaveLength(1);
+    expect(parseCustomRules(formula, true)).toEqual({
+      rules: [{ kind: "mulAdd", a: -2, b: 3 }],
+      errors: [],
+    });
+    expect(parseCustomRules("y = 3x - 4").errors).toEqual([]);
+  });
+
+  it("skapar fem giltiga linjära förslag kopplade till varje stadium", () => {
+    for (const stage of STAGES) {
+      const suggestions = generateFunctionSuggestions(stage, 123);
+      const parsed = parseCustomRules(suggestions.join("\n"));
+
+      expect(suggestions).toHaveLength(5);
+      expect(new Set(suggestions).size).toBe(5);
+      expect(parsed.errors).toEqual([]);
+      expect(parsed.rules).toHaveLength(5);
+      if (stage === "1-3") {
+        expect(new Set(parsed.rules.map((rule) => rule.kind))).toEqual(
+          new Set(["add", "mul", "sub"]),
+        );
+      }
+      if (stage === "4-6") {
+        expect(parsed.rules[0]).toEqual({ kind: "mulAdd", a: 3, b: 4 });
+      }
+      if (stage === "7-9") {
+        expect(parsed.rules.slice(0, 3)).toEqual([
+          { kind: "mulAdd", a: 8, b: 5 },
+          { kind: "mulSub", a: 6, b: 13 },
+          { kind: "mulSub", a: 9, b: 7 },
+        ]);
+      }
+
+      const withNegativeK = generateFunctionSuggestions(stage, 123, true);
+      const parsedWithNegativeK = parseCustomRules(withNegativeK.join("\n"), true);
+      expect(parsedWithNegativeK.errors).toEqual([]);
+      expect(parsedWithNegativeK.rules.some((rule) => rule.a < 0)).toBe(true);
+    }
   });
 });

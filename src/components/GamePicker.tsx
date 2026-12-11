@@ -41,7 +41,7 @@ export function GamePicker() {
     {
       id: "produktjakten",
       to: "/produktjakten",
-      label: "Produktjakten",
+      label: "Produktjakten - 4-i-rad",
       icon: Target,
       color: "bg-indigo-700 hover:bg-indigo-800",
     },

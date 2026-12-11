@@ -6,6 +6,19 @@ import { ZoomControls } from "@/components/ZoomControls";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 
+type PlayerCount = 2 | 3 | 4;
+type PlayerSide = "top" | "right" | "bottom" | "left";
+
+const PLAYER_SIDES: Record<PlayerCount, readonly PlayerSide[]> = {
+  2: ["left", "right"],
+  3: ["left", "right", "bottom"],
+  4: ["top", "right", "bottom", "left"],
+};
+
+function playerNumbers(side: PlayerSide) {
+  return Array.from({ length: 12 }, (_, index) => (side === "left" ? index + 1 : 12 - index));
+}
+
 export const Route = createFileRoute("/stang-ladan")({
   head: () => ({
     meta: [
@@ -13,12 +26,13 @@ export const Route = createFileRoute("/stang-ladan")({
       {
         name: "description",
         content:
-          "Skriv ut tärningsspelet Stäng lådan med kläpparna 1–12, korta spelregler och ett räknat exempel på A4.",
+          "Skriv ut tärningsspelet Stäng lådan med en egen talrad 1–12 för 2–4 spelare, spelregler och ett räknat exempel på A4.",
       },
       { property: "og:title", content: "Stäng lådan – Räknebladet" },
       {
         property: "og:description",
-        content: "En utskrivbar spelplan för två spelare som tränar talkombinationer med två tärningar.",
+        content:
+          "En utskrivbar spelplan för 2–4 spelare som tränar talkombinationer med två tärningar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -28,6 +42,7 @@ export const Route = createFileRoute("/stang-ladan")({
 });
 
 function StangLadan() {
+  const [players, setPlayers] = useState<PlayerCount>(2);
   const [preview, setPreview] = useState<Awaited<ReturnType<typeof buildSheetsPdf>>>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -68,20 +83,36 @@ function StangLadan() {
           <div>
             <h2 className="font-display text-xl font-semibold">Stäng lådan!</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Talkombinationer 1–12 för två spelare.
+              Talkombinationer 1–12 för 2–4 spelare.
             </p>
           </div>
+          <label className="block text-sm font-medium">
+            Antal spelare
+            <select
+              className="mt-2 block w-full rounded-md border bg-background p-2"
+              value={players}
+              onChange={(event) => {
+                const count = Number(event.target.value);
+                if (count === 2 || count === 3 || count === 4) setPlayers(count);
+              }}
+            >
+              {[2, 3, 4].map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="rounded-lg border bg-background p-3 text-sm">
             <h3 className="font-semibold">Material</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
-              <li>En gemensam spelplan</li>
+              <li>En spelplan med en talrad per spelare</li>
               <li>Två sexsidiga tärningar</li>
               <li>Markörer eller penna</li>
             </ul>
           </div>
           <p className="text-sm text-muted-foreground">
-            Spelplanen har streckade linjer för er som vill klippa och vika kläpparna. Det går
-            lika bra att bara lägga markörer på talen.
+            Reglerna skrivs ut på första sidan och spelplanen på den andra.
           </p>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <button className={actionClass} disabled={busy} onClick={exportPdf}>
@@ -103,28 +134,43 @@ function StangLadan() {
           <div className="a4-page flex flex-col" style={{ height: "297mm" }}>
             <SheetHeader
               title="Stäng lådan!"
-              subtitle="Mattespel · talkombinationer 1–12 · två sexsidiga tärningar"
+              subtitle={`Mattespel · ${players} spelare · regler`}
               score=""
             />
 
-            <section className="mt-[4mm] rounded-md border border-sheet-ink px-[5mm] py-[3mm] text-[12.5px] leading-snug text-sheet-ink">
+            <section className="mt-[4mm] rounded-md border border-sheet-ink px-[5mm] py-[3mm] text-[12.5px] leading-snug text-sheet-ink game-sheet-instructions">
               <h3 className="mb-1 text-[14px] font-bold">Så här spelar ni</h3>
               <ol className="list-decimal space-y-1 pl-5">
-                <li>Spela två och två med en gemensam spelplan. Den förste spelaren slår båda tärningarna.</li>
                 <li>
-                  Stäng kläppar på <strong>ett</strong> av dessa sätt:
+                  Spelet är för {players} personer. Varje spelare använder raden som är vänd mot den
+                  egna platsen. Den första spelaren slår båda tärningarna.
+                </li>
+                <li>
+                  Markera tal på din rad på <strong>ett</strong> av dessa sätt:
                   <ul className="mt-1 space-y-0.5 pl-1">
-                    <li><strong>A:</strong> de två tal som tärningarna visar.</li>
-                    <li><strong>B:</strong> summan av tärningarnas tal.</li>
-                    <li><strong>C:</strong> två eller flera andra tal som tillsammans ger samma summa.</li>
+                    <li>
+                      <strong>A:</strong> de två tal som tärningarna visar.
+                    </li>
+                    <li>
+                      <strong>B:</strong> summan av tärningarnas tal.
+                    </li>
+                    <li>
+                      <strong>C:</strong> två eller flera andra tal som tillsammans ger samma summa.
+                    </li>
                   </ul>
                 </li>
-                <li>Använd bara kläppar som fortfarande är öppna. Därefter är det nästa spelares tur.</li>
-                <li>Den som inte kan stänga någon kläpp förlorar omgången. Vinnaren börjar nästa omgång.</li>
+                <li>
+                  Använd bara tal som inte redan är markerade på din rad. Därefter är det nästa
+                  spelares tur.
+                </li>
+                <li>
+                  Den som inte kan markera några tal förlorar omgången. Vinnaren börjar nästa
+                  omgång.
+                </li>
               </ol>
             </section>
 
-            <section className="mt-[3mm] rounded-md border border-sheet-ink px-[5mm] py-[2.5mm] text-[12.5px] leading-snug text-sheet-ink">
+            <section className="mt-[3mm] rounded-md border border-sheet-ink px-[5mm] py-[2.5mm] text-[12.5px] leading-snug text-sheet-ink game-sheet-instructions">
               <h3 className="mb-1 text-[14px] font-bold">Exempel: tärningarna visar 3 och 4</h3>
               <p>
                 Välj <strong>ett</strong> alternativ: markera <strong>3 och 4</strong>, eller{" "}
@@ -133,32 +179,65 @@ function StangLadan() {
               </p>
             </section>
 
+            <p className="game-sheet-instructions mt-[5mm]">
+              Skriv ut dubbelsidigt eller på två papper. Spelplanen finns på sida 2.
+            </p>
+            <p className="mt-[3mm] text-right text-[9px] text-sheet-ink">Spelidé: NCM, Strävorna</p>
+          </div>
+          <div className="a4-page flex flex-col" style={{ height: "297mm" }}>
+            <div
+              className="grid grid-cols-4 gap-[4mm] text-[9pt] text-sheet-ink"
+              aria-label="Spelarnas namn"
+            >
+              {[1, 2, 3, 4].map((player) => (
+                <div key={player} className="flex items-end gap-[1.5mm] whitespace-nowrap">
+                  <span>Spelare {player}:</span>
+                  <span className="h-[5mm] min-w-0 flex-1 border-b border-sheet-ink" />
+                </div>
+              ))}
+            </div>
             <section className="mt-[5mm] flex min-h-0 flex-1 flex-col text-sheet-ink">
               <div className="mb-[2mm] flex items-end justify-between gap-4">
-                <h3 className="text-[15px] font-bold">Gemensam spelplan</h3>
-                <p className="text-[11px]">Lägg en markör på varje stängd kläpp.</p>
+                <h3 className="text-[15px] font-bold">Spelarnas rader</h3>
+                <p className="game-sheet-instructions">Markera talen på din rad.</p>
               </div>
-              <div className="flex min-h-0 flex-1 flex-col border-2 border-sheet-ink">
-                <div
-                  data-testid="box-flaps"
-                  className="grid h-[35mm] shrink-0 border-b border-dashed border-sheet-ink"
-                  style={{ gridTemplateColumns: "repeat(12, minmax(0, 1fr))" }}
-                >
-                  {Array.from({ length: 12 }, (_, index) => (
+              <div
+                className={`box-player-layout box-player-layout--${players}`}
+                data-testid="box-player-layout"
+                aria-label={`Spelplan för ${players} spelare`}
+              >
+                {PLAYER_SIDES[players].map((side, index) => (
+                  <div
+                    key={side}
+                    className={`box-player-row box-player-row--${side}`}
+                    data-player-row={index + 1}
+                  >
+                    <span className={`box-player-label box-player-label--${side}`}>
+                      Spelare {index + 1}
+                    </span>
                     <div
-                      key={index + 1}
-                      className={`flex items-center justify-center text-[38px] font-bold leading-none ${
-                        index < 11 ? "border-r border-dashed border-sheet-ink" : ""
+                      className={`box-player-numbers ${
+                        side === "left" || side === "right"
+                          ? "box-player-numbers--vertical"
+                          : "box-player-numbers--horizontal"
                       }`}
+                      aria-label={`Spelare ${index + 1}, talen 1 till 12`}
                     >
-                      {index + 1}
+                      {playerNumbers(side).map((number) => (
+                        <div key={number} className="box-player-number">
+                          <span
+                            className={`box-player-number-text box-player-number-text--${side}`}
+                          >
+                            {number}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                <div className="min-h-[55mm] flex-1" aria-label="Lådans botten" />
+                  </div>
+                ))}
               </div>
-              <p className="mt-[2mm] text-center text-[11px]">
-                Klipp längs de streckade linjerna om ni vill vika kläpparna – eller spela med markörer.
+              <p className="game-sheet-instructions mt-[2mm] text-center">
+                Använd markörer eller penna för att markera talen på varje spelares rad.
               </p>
             </section>
             <p className="mt-[3mm] text-right text-[9px] text-sheet-ink">Spelidé: NCM, Strävorna</p>

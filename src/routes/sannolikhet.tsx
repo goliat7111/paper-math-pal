@@ -115,7 +115,7 @@ function Sheet({ level, questions, answers }: { level: ProbabilityLevel; questio
   return (
     <div className="a4-page flex h-[297mm] flex-col" data-sheet={answers ? "key" : "student"}>
       <SheetHeader title={answers ? "Sannolikhet – facit" : "Sannolikhet"} subtitle={LEVEL_INFO[level].name} score={answers ? "" : `/\u00a0${questions.length}`} />
-      <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink">
+      <section className="my-[3mm] text-[12px] leading-snug text-sheet-ink game-sheet-instructions">
         <h3 className="mb-1 text-[14px] font-bold">Så här gör du</h3>
         <ol className="list-decimal space-y-0.5 pl-5">
           <li>Räkna hur många utfall som är möjliga och hur många av dem som stämmer med frågan.</li>

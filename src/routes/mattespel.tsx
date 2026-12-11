@@ -47,8 +47,8 @@ function GamesHome() {
             räknar sig så nära ett valt tal som möjligt – med regler och protokoll.
           </p>
           <p>
-            <strong className="text-foreground">Produktjakten:</strong> fyra-i-rad med produkter ur
-            valda tabeller – slumpad eller tom spelplan med regler.
+            <strong className="text-foreground">Produktjakten - 4-i-rad:</strong> fyra-i-rad med
+            produkter ur valda tabeller – slumpad eller tom spelplan med regler.
           </p>
           <p>
             <strong className="text-foreground">Stäng lådan:</strong> tärningsspel med kläpparna

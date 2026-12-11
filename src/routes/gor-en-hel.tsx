@@ -8,6 +8,7 @@ import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
 import {
   BOARD_FRACTIONS,
   DIE_FRACTIONS,
+  boardConnections,
   boardPosition,
   type Fraction,
 } from "@/lib/gor-en-hel";
@@ -24,7 +25,8 @@ export const Route = createFileRoute("/gor-en-hel")({
       { property: "og:title", content: "Gör en hel – Räknebladet" },
       {
         property: "og:description",
-        content: "En utskrivbar bråkbana från start till mål med regler och tärningens sex sidor på A4.",
+        content:
+          "En utskrivbar bråkbana från start till mål med regler och tärningens sex sidor på A4.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -53,6 +55,27 @@ const toneClasses = [
   "border-chart-3 bg-chart-3/15",
   "border-chart-4 bg-chart-4/15",
 ] as const;
+
+const BOARD_CONNECTIONS = boardConnections();
+
+function boardArrowPath({ from, to, turns }: (typeof BOARD_CONNECTIONS)[number]) {
+  const fromX = (from.column - 0.5) * 100;
+  const fromY = (from.row - 0.5) * 100;
+  const toX = (to.column - 0.5) * 100;
+  const toY = (to.row - 0.5) * 100;
+
+  if (!turns) {
+    const direction = Math.sign(toX - fromX);
+    return `M ${fromX + direction * 42} ${fromY} L ${toX - direction * 42} ${toY}`;
+  }
+
+  const outward = from.column === 6 ? 1 : -1;
+  const radius = 42;
+  const startX = fromX + outward * radius;
+  const endX = toX + outward * radius;
+  const outerX = startX + outward * 32;
+  return `M ${startX} ${fromY} C ${outerX} ${fromY}, ${outerX} ${toY}, ${endX} ${toY}`;
+}
 
 function GorEnHel() {
   const [preview, setPreview] = useState<Awaited<ReturnType<typeof buildSheetsPdf>>>(null);
@@ -107,8 +130,8 @@ function GorEnHel() {
             </ul>
           </div>
           <p className="text-sm text-muted-foreground">
-            Följ banan som en orm: första raden går åt höger, nästa åt vänster. Bråken har
-            vågräta bråkstreck som i originalunderlaget.
+            Följ banan som en orm: första raden går åt höger, nästa åt vänster. Bråken har vågräta
+            bråkstreck som i originalunderlaget.
           </p>
           <ZoomControls zoom={zoom} setZoom={setZoom} zoomStep={zoomStep} />
           <button className={actionClass} disabled={busy} onClick={exportPdf}>
@@ -134,7 +157,7 @@ function GorEnHel() {
               score=""
             />
 
-            <section className="mt-[3mm] rounded-md border border-sheet-ink px-[4mm] py-[2.5mm] text-[11.5px] leading-snug text-sheet-ink">
+            <section className="mt-[3mm] rounded-md border border-sheet-ink px-[4mm] py-[2.5mm] text-[11.5px] leading-snug text-sheet-ink game-sheet-instructions">
               <h3 className="mb-1 text-[13px] font-bold">Så här spelar ni</h3>
               <ol className="list-decimal space-y-0.5 pl-5">
                 <li>Ställ pjäserna på START. Bestäm turordning och turas om att slå.</li>
@@ -143,13 +166,20 @@ function GorEnHel() {
                   tärningens bråk bildar <strong>en hel</strong>. Exempel: 2/3 + 1/3 = 1.
                 </li>
                 <li>Ett bråk får förkortas: 2/6 är lika mycket som 1/3.</li>
-                <li><strong>Slå igen:</strong> slå en gång till. <strong>Stå över ett slag:</strong> turen går vidare.</li>
-                <li>Först till MÅL vinner. Det måste gå jämnt ut: sista steget kräver 2/3 till 3/9.</li>
+                <li>
+                  <strong>Slå igen:</strong> slå en gång till. <strong>Stå över ett slag:</strong>{" "}
+                  turen går vidare.
+                </li>
+                <li>
+                  Först till MÅL vinner. Det måste gå jämnt ut: sista steget kräver 2/3 till 3/9.
+                </li>
               </ol>
             </section>
 
             <section className="mt-[2.5mm] text-sheet-ink" aria-label="Tärningens sex sidor">
-              <h3 className="mb-[1.5mm] text-[12px] font-bold">Den särskilda tärningens sex sidor</h3>
+              <h3 className="game-sheet-instructions mb-[1.5mm] text-[12px] font-bold">
+                Den särskilda tärningens sex sidor
+              </h3>
               <div className="grid grid-cols-6 gap-[2mm] text-center">
                 {DIE_FRACTIONS.map((fraction) => (
                   <div
@@ -159,10 +189,10 @@ function GorEnHel() {
                     <FractionVisual fraction={fraction} className="text-[18px]" />
                   </div>
                 ))}
-                <div className="flex h-[15mm] items-center justify-center rounded-md border border-sheet-line px-1 text-[11px] font-semibold">
+                <div className="game-sheet-instructions flex h-[15mm] items-center justify-center rounded-md border border-sheet-line px-1 text-[11px] font-semibold">
                   Slå igen
                 </div>
-                <div className="flex h-[15mm] items-center justify-center rounded-md border border-sheet-line px-1 text-[11px] font-semibold">
+                <div className="game-sheet-instructions flex h-[15mm] items-center justify-center rounded-md border border-sheet-line px-1 text-[11px] font-semibold">
                   Stå över ett slag
                 </div>
               </div>
@@ -171,18 +201,51 @@ function GorEnHel() {
             <section className="mt-[3mm] flex min-h-0 flex-1 flex-col text-sheet-ink">
               <div className="mb-[1.5mm] flex items-center justify-between">
                 <h3 className="text-[13px] font-bold">Spelplan</h3>
-                <p className="text-[10px]">Följ banan som en orm från START till MÅL.</p>
+                <p className="game-sheet-instructions text-[10px]">
+                  Följ banan som en orm från START till MÅL.
+                </p>
               </div>
               <div
                 data-testid="fraction-board"
-                className="grid min-h-0 flex-1 gap-[1mm]"
+                className="relative grid min-h-0 flex-1 gap-[1mm]"
                 style={{
                   gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
                   gridTemplateRows: "repeat(6, minmax(0, 1fr))",
                 }}
               >
+                <svg
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible text-sheet-ink"
+                  viewBox="0 0 600 600"
+                  preserveAspectRatio="none"
+                >
+                  <defs>
+                    <marker
+                      id="fraction-board-arrow"
+                      markerWidth="8"
+                      markerHeight="8"
+                      refX="8"
+                      refY="4"
+                      orient="auto"
+                      markerUnits="userSpaceOnUse"
+                    >
+                      <path d="M 0 0 L 8 4 L 0 8 Z" fill="currentColor" />
+                    </marker>
+                  </defs>
+                  {BOARD_CONNECTIONS.map((connection, index) => (
+                    <path
+                      key={index}
+                      d={boardArrowPath(connection)}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      markerEnd="url(#fraction-board-arrow)"
+                    />
+                  ))}
+                </svg>
                 <div
-                  className="flex items-center justify-center"
+                  className="relative z-10 flex items-center justify-center"
                   style={{ gridColumn: 1, gridRow: 1, containerType: "size" }}
                 >
                   <div
@@ -205,7 +268,7 @@ function GorEnHel() {
                     <div
                       key={index}
                       data-cell-index={index + 1}
-                      className="flex items-center justify-center"
+                      className="relative z-10 flex items-center justify-center"
                       style={{
                         gridColumn: position.column,
                         gridRow: position.row,

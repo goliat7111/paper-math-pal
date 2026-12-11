@@ -180,6 +180,124 @@ body {
   box-sizing: border-box;
   overflow: visible;
 }
+/* PDF export rasterizes screen styles, so the shared rule size must not be print-only. */
+.game-sheet-instructions,
+.game-sheet-instructions * {
+  font-size: 11pt !important;
+}
+.box-player-layout {
+  --box-number-width: 11.1666667mm;
+  --box-number-height: 22.3333334mm;
+  --box-side-row-length: 134mm;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  gap: 4mm;
+  margin: 4mm 0;
+}
+.box-player-layout--2 {
+  grid-template-columns: 20mm minmax(0, 1fr) 20mm;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "left center right";
+}
+.box-player-layout--3 {
+  grid-template-columns: 20mm minmax(0, 1fr) 20mm;
+  grid-template-rows: minmax(0, 1fr) calc(var(--box-number-height) + 6mm);
+  grid-template-areas: "left center right" ". bottom .";
+}
+.box-player-layout--4 {
+  grid-template-columns: 20mm minmax(0, 1fr) 20mm;
+  grid-template-rows:
+    calc(var(--box-number-height) + 6mm) minmax(0, 1fr)
+    calc(var(--box-number-height) + 6mm);
+  grid-template-areas: ". top ." "left center right" ". bottom .";
+}
+.box-player-row {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+}
+.box-player-row--top {
+  grid-area: top;
+  flex-direction: column-reverse;
+}
+.box-player-row--right {
+  grid-area: right;
+  align-items: stretch;
+  justify-content: flex-end;
+  flex-direction: row;
+}
+.box-player-row--bottom {
+  grid-area: bottom;
+  flex-direction: column;
+}
+.box-player-row--left {
+  grid-area: left;
+  align-items: stretch;
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+}
+.box-player-label {
+  flex: none;
+  font-size: 14pt;
+  font-weight: 700;
+  text-align: center;
+}
+.box-player-label--top {
+  transform: rotate(180deg);
+}
+.box-player-label--right {
+  align-self: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.box-player-label--left {
+  align-self: center;
+  writing-mode: vertical-rl;
+}
+.box-player-numbers {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+.box-player-numbers--horizontal {
+  width: 100%;
+  height: var(--box-number-height);
+  flex: 0 0 var(--box-number-height);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.box-player-numbers--vertical {
+  width: var(--box-number-height);
+  height: var(--box-side-row-length);
+  flex: 0 0 var(--box-number-height);
+  align-self: center;
+  grid-template-rows: repeat(12, var(--box-number-width));
+}
+.box-player-number {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--sheet-ink);
+}
+.box-player-number-text {
+  display: block;
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1;
+}
+.box-player-number-text--top {
+  transform: rotate(180deg);
+}
+.box-player-number-text--right {
+  transform: rotate(-90deg);
+}
+.box-player-number-text--left {
+  transform: rotate(90deg);
+}
 @media screen and (min-width: 1024px) {
   .print-area {
     position: sticky;
