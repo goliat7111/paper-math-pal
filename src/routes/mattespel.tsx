@@ -83,6 +83,10 @@ function GamesHome() {
             1, 2 eller 3 och nå exakt 21 först – på smartboard eller som spelblad för två.
           </p>
           <p>
+            <strong className="text-foreground">Multiplikationsspel:</strong> faktor- och
+            multipelkedjan i hundrarutan – den som inte kan göra ett drag förlorar.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>
