@@ -29,3 +29,4 @@
 - Slumpade spelplaner i nya mattespel byggs från ett frö i state (`seededRandom`), med fast startfrö som byts efter montering; då ger serverns och webbläsarens första rendering samma blad.
 - Matching cards share rational values in a browser-safe module; labels and equal-area pictures derive from the same numerator and denominator to prevent mismatched representations.
 - Printable area-game grids use real square cells and a shared round schedule so paper scoring rows match the game duration.
+- Funktionsmaskinens regler och intal väljs per stadium i `src/lib/funktionsmaskinen.ts`; elevblad och facit ritas från samma maskinlista så att tomma rutor och röda svar alltid stämmer överens.

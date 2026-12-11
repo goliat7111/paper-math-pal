@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Anchor, Box, Dices, Grid2X2, Layers, PieChart, Search, Sparkles, Target } from "lucide-react";
+import { Anchor, Box, Cog, Dices, Grid2X2, Layers, PieChart, Search, Sparkles, Target } from "lucide-react";
 
 export function GamePicker() {
   const games = [
@@ -78,6 +78,13 @@ export function GamePicker() {
       to: "/vem-tacker-mest",
       label: "Vem täcker mest?",
       icon: Grid2X2,
+      color: "bg-primary hover:bg-primary/90",
+    },
+    {
+      id: "funktionsmaskinen",
+      to: "/funktionsmaskinen",
+      label: "Funktionsmaskinen",
+      icon: Cog,
       color: "bg-primary hover:bg-primary/90",
     },
   ] as const;

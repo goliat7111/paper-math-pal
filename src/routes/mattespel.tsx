@@ -71,6 +71,10 @@ function GamesHome() {
             två tärningar och täck flest rutor efter åtta kast – med eget rutnät och protokoll.
           </p>
           <p>
+            <strong className="text-foreground">Funktionsmaskinen:</strong> tal går in och nya
+            tal kommer ut – räkna ut talen eller hitta regeln, för årskurs 1–3, 4–6 och 7–9.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>
