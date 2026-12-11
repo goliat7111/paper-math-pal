@@ -84,8 +84,8 @@ function Funktionsmaskinen() {
         <aside className="no-print w-full shrink-0 space-y-5 rounded-lg border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
           <h2 className="font-display text-xl font-semibold">Funktionsmaskinen</h2>
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>Visa för klassen</Button>
-            <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>Skriv ut blad</Button>
+            <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>1. På tavlan</Button>
+            <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>2. Elevblad</Button>
           </div>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Stadium</legend>
@@ -98,8 +98,9 @@ function Funktionsmaskinen() {
             </div>
             <p className="text-sm text-muted-foreground">{STAGE_INFO[stage]}</p>
           </fieldset>
-          {view === "live" && <p className="text-sm text-muted-foreground">Kör maskinen på tavlan: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den.</p>}
+          {view === "live" && <p className="text-sm text-muted-foreground">Övning 1 – läraren kör maskinen på smartboarden: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den.</p>}
           {view === "sheet" && <>
+          <p className="text-sm text-muted-foreground">Övning 2 – utskrivna blad med olika in- och utdata som eleverna löser tillsammans.</p>
           <label className="block space-y-1 text-sm font-medium">
             <span>Uppgiftstyp</span>
             <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as TaskType | "mixed")}>
@@ -125,7 +126,7 @@ function Funktionsmaskinen() {
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </>}
         </aside>
-        {view === "live" && <main className="min-w-0 flex-1"><FunctionMachineLive stage={stage} /></main>}
+        {view === "live" && <main className="min-w-0 flex-1"><FunctionMachineLive stage={stage} setStage={setStage} /></main>}
         {view === "sheet" && <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
           {mode !== "key" && <Sheet stage={stage} machines={machines} own={own} answers={false} />}
           {mode !== "student" && <Sheet stage={stage} machines={machines} own={own} answers />}
