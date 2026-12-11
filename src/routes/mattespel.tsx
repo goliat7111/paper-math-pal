@@ -75,6 +75,10 @@ function GamesHome() {
             tal kommer ut – räkna ut talen eller hitta regeln, för årskurs 1–3, 4–6 och 7–9.
           </p>
           <p>
+            <strong className="text-foreground">Vilket tal tänker jag på?:</strong> ja- och
+            nej-frågor om ett hemligt tal 1–100 – med hundraruta att stryka i och protokoll.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>
