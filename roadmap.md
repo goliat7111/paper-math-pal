@@ -10,6 +10,8 @@
 
 ## Klart i denna ändring
 
+- [x] Vem täcker mest?: eget 16×16-rutnät, åtta kast, regler och protokoll; PDF-nedladdning och utskrift på en A4 kontrollerade
+
 - [x] Para ihop: utskrivbara kort i bråk-, decimal-, procent- och bildform, korta regler; parvariant, PDF-nedladdning och A4-utskrift kontrollerade
 
 - Dagens tal: facit har alltid heltäckande rutnät i addition, subtraktion och multiplikation oavsett elevbladets rutnätsval, medan divisionen är utan rutnät

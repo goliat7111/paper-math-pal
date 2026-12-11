@@ -67,6 +67,10 @@ function GamesHome() {
             procent och bilder som visar samma värde – spela med par, trior eller fyra kort.
           </p>
           <p>
+            <strong className="text-foreground">Vem täcker mest?:</strong> rita rektanglar med
+            två tärningar och täck flest rutor efter åtta kast – med eget rutnät och protokoll.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>

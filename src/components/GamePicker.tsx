@@ -73,6 +73,13 @@ export function GamePicker() {
       icon: Layers,
       color: "bg-primary hover:bg-primary/90",
     },
+    {
+      id: "vem-tacker-mest",
+      to: "/vem-tacker-mest",
+      label: "Vem täcker mest?",
+      icon: Grid2X2,
+      color: "bg-primary hover:bg-primary/90",
+    },
   ] as const;
   const plingPlongGames = [
     {
