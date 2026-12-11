@@ -11,6 +11,7 @@
 ## Klart i denna ändring
 
 - [x] Funktionsmaskinen: sex maskiner per A4 för stadium 1–3, 4–6 och 7–9; räkna framåt, baklänges eller hitta regeln, egen maskin och facit
+- [x] Funktionsmaskinen: klassvisning där läraren stoppar in tal, klassen kan gissa först och regeln avslöjas på knapp
 
 - [x] Vem täcker mest?: eget 16×16-rutnät, åtta kast, regler och protokoll; PDF-nedladdning och utskrift på en A4 kontrollerade
 

@@ -30,3 +30,4 @@
 - Matching cards share rational values in a browser-safe module; labels and equal-area pictures derive from the same numerator and denominator to prevent mismatched representations.
 - Printable area-game grids use real square cells and a shared round schedule so paper scoring rows match the game duration.
 - Funktionsmaskinens regler och intal väljs per stadium i `src/lib/funktionsmaskinen.ts`; elevblad och facit ritas från samma maskinlista så att tomma rutor och röda svar alltid stämmer överens.
+- Funktionsmaskinens klassvisning (`FunctionMachineLive`) och utskriftsblad delar regelmotor och stadieval; klassvisningen är startläget eftersom läraren främst kör maskinen på tavlan.

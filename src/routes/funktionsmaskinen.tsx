@@ -4,6 +4,7 @@ import { Download, Printer, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SheetHeader } from "@/components/SheetHeader";
 import { ZoomControls } from "@/components/ZoomControls";
+import { FunctionMachineLive } from "@/components/FunctionMachineLive";
 import { PdfPagesPreview } from "@/components/PdfPagesPreview";
 import { useSheetZoom } from "@/hooks/use-sheet-zoom";
 import { buildSheetsPdf, saveBlob } from "@/lib/exportPdf";
@@ -15,7 +16,7 @@ import {
 export const Route = createFileRoute("/funktionsmaskinen")({
   head: () => ({ meta: [
     { title: "Funktionsmaskinen – Räknebladet" },
-    { name: "description", content: "Skriv ut funktionsmaskiner för årskurs 1–3, 4–6 och 7–9: räkna ut vad som kommer ut, vad som gick in eller hitta maskinens regel. Med facit." },
+    { name: "description", content: "Kör funktionsmaskinen inför klassen eller skriv ut blad för årskurs 1–3, 4–6 och 7–9: räkna ut vad som kommer ut, vad som gick in eller hitta maskinens regel. Med facit." },
     { property: "og:title", content: "Funktionsmaskinen – Räknebladet" },
     { property: "og:description", content: "Arbetsblad med funktionsmaskiner för låg-, mellan- och högstadiet, med facit på A4." },
     { property: "og:type", content: "website" },
@@ -46,6 +47,7 @@ type PrintMode = (typeof PRINT_OPTIONS)[number]["value"];
 const selectClass = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
 function Funktionsmaskinen() {
+  const [view, setView] = useState<"live" | "sheet">("live");
   const [stage, setStage] = useState<Stage>("1-3");
   const [type, setType] = useState<TaskType | "mixed">("mixed");
   const [own, setOwn] = useState(true);
@@ -81,6 +83,10 @@ function Funktionsmaskinen() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full shrink-0 space-y-5 rounded-lg border bg-card p-5 lg:sticky lg:top-6 lg:w-80">
           <h2 className="font-display text-xl font-semibold">Funktionsmaskinen</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" size="sm" variant={view === "live" ? "default" : "outline"} aria-pressed={view === "live"} onClick={() => setView("live")}>Visa för klassen</Button>
+            <Button type="button" size="sm" variant={view === "sheet" ? "default" : "outline"} aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>Skriv ut blad</Button>
+          </div>
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Stadium</legend>
             <div className="grid grid-cols-3 gap-2">
@@ -92,6 +98,8 @@ function Funktionsmaskinen() {
             </div>
             <p className="text-sm text-muted-foreground">{STAGE_INFO[stage]}</p>
           </fieldset>
+          {view === "live" && <p className="text-sm text-muted-foreground">Kör maskinen på tavlan: stoppa in elevernas tal, se vad som kommer ut och låt klassen lista ut regeln innan du visar den.</p>}
+          {view === "sheet" && <>
           <label className="block space-y-1 text-sm font-medium">
             <span>Uppgiftstyp</span>
             <select className={selectClass} value={type} onChange={(e) => setType(e.target.value as TaskType | "mixed")}>
@@ -115,11 +123,13 @@ function Funktionsmaskinen() {
             <Button className="w-full" onClick={() => window.print()}><Printer />Skriv ut</Button>
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          </>}
         </aside>
-        <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
+        {view === "live" && <main className="min-w-0 flex-1"><FunctionMachineLive stage={stage} /></main>}
+        {view === "sheet" && <main {...mainProps} className="print-area flex min-w-0 flex-1 flex-col items-center gap-6 overflow-auto">
           {mode !== "key" && <Sheet stage={stage} machines={machines} own={own} answers={false} />}
           {mode !== "student" && <Sheet stage={stage} machines={machines} own={own} answers />}
-        </main>
+        </main>}
       </div>
       {preview && <div role="dialog" aria-modal="true" aria-label="Förhandsgranskning av PDF" className="no-print fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4">
         <div className="flex max-h-[95vh] w-full max-w-4xl flex-col gap-3 rounded-lg bg-background p-4">
@@ -144,6 +154,7 @@ function Sheet({ stage, machines, own, answers }: { stage: Stage; machines: Mach
           <li>Ett tal går in i maskinen. Maskinen gör alltid samma sak med talet – det är maskinens regel.</li>
           <li>{formula ? "Talet som går in kallas x och talet som kommer ut kallas y." : "Ett nytt tal kommer ut på andra sidan."}</li>
           <li>Fyll i de tomma rutorna. Står det ett frågetecken på maskinen ska du lista ut regeln{formula ? " och skriva den som en formel" : ""}.</li>
+          <li>Arbeta tillsammans och förklara för varandra hur ni tänker.</li>
         </ol>
       </section>
       <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-[4mm]">
