@@ -173,7 +173,7 @@ function NarmastX() {
               value={rounds}
               onChange={(e) => setRounds(Number(e.target.value))}
             >
-              {[5, 6, 8, 10, 12].map((n) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
@@ -219,9 +219,9 @@ function NarmastX() {
                 </p>
               )}
             </section>
-            <div className="mt-[5mm] flex min-h-0 flex-1 flex-col border border-sheet-ink text-sheet-ink">
+            <div className="mt-[5mm] flex min-h-0 flex-1 flex-col text-sheet-ink">
               <div
-                className="grid border-b-2 border-sheet-ink text-center text-[11px] font-bold leading-tight"
+                className="grid border-x border-t border-b-2 border-sheet-ink text-center text-[11px] font-bold leading-tight"
                 style={{ gridTemplateColumns: cols }}
               >
                 {[
@@ -242,7 +242,7 @@ function NarmastX() {
               {Array.from({ length: rounds }, (_, r) => (
                 <div
                   key={r}
-                  className="grid min-h-0 flex-1 border-b border-sheet-ink"
+                  className="grid max-h-[26mm] min-h-0 flex-1 border-x border-b border-sheet-ink"
                   style={{ gridTemplateColumns: cols }}
                 >
                   <div className="flex items-center justify-center text-[15px] font-bold">
@@ -261,7 +261,10 @@ function NarmastX() {
                   <div className="border-l border-sheet-ink" />
                 </div>
               ))}
-              <div className="grid" style={{ gridTemplateColumns: "minmax(0, 1fr) 22mm" }}>
+              <div
+                className="grid border-x border-b border-sheet-ink"
+                style={{ gridTemplateColumns: "minmax(0, 1fr) 22mm" }}
+              >
                 <div className="flex items-center justify-end px-[3mm] py-[3.5mm] text-[13px] font-bold">
                   Sammanlagd skillnad (mina poäng):
                 </div>
