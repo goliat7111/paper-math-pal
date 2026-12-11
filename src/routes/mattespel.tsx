@@ -63,6 +63,10 @@ function GamesHome() {
             bråk som tillsammans bildar en hel – med spelplan, regler och särskild tärning.
           </p>
           <p>
+            <strong className="text-foreground">Para ihop:</strong> klippkort med bråk, decimaler,
+            procent och bilder som visar samma värde – spela med par, trior eller fyra kort.
+          </p>
+          <p>
             <strong className="text-foreground">PLING-PLONG matematik:</strong> matematikfrågor
             bakom rutor som grupperna vänder och samlar poäng på.
           </p>

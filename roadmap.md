@@ -10,6 +10,8 @@
 
 ## Klart i denna ändring
 
+- [x] Para ihop: utskrivbara kort i bråk-, decimal-, procent- och bildform, korta regler; parvariant, PDF-nedladdning och A4-utskrift kontrollerade
+
 - Dagens tal: facit har alltid heltäckande rutnät i addition, subtraktion och multiplikation oavsett elevbladets rutnätsval, medan divisionen är utan rutnät
 - Multiplikationsuppställning och division: tolv lika stora rutor per A4 som additionsbladet, inklusive facit och PDF
 - Multiplikationsuppställning: en tom rutrad runt varje uppställning på elevblad och facit

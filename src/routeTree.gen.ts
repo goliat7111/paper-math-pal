@@ -22,6 +22,7 @@ import { Route as MattespelRouteImport } from './routes/mattespel'
 import { Route as MultiplikationRouteImport } from './routes/multiplikation'
 import { Route as NarmastXRouteImport } from './routes/narmast-x'
 import { Route as OrdgommaRouteImport } from './routes/ordgomma'
+import { Route as ParaIhopRouteImport } from './routes/para-ihop'
 import { Route as PlingPlongRouteImport } from './routes/pling-plong'
 import { Route as ProduktjaktenRouteImport } from './routes/produktjakten'
 import { Route as SankaSkeppRouteImport } from './routes/sanka-skepp'
@@ -94,6 +95,11 @@ const OrdgommaRoute = OrdgommaRouteImport.update({
   path: '/ordgomma',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ParaIhopRoute = ParaIhopRouteImport.update({
+  id: '/para-ihop',
+  path: '/para-ihop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlingPlongRoute = PlingPlongRouteImport.update({
   id: '/pling-plong',
   path: '/pling-plong',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/multiplikation': typeof MultiplikationRoute
   '/narmast-x': typeof NarmastXRoute
   '/ordgomma': typeof OrdgommaRoute
+  '/para-ihop': typeof ParaIhopRoute
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
   '/sanka-skepp': typeof SankaSkeppRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/multiplikation': typeof MultiplikationRoute
   '/narmast-x': typeof NarmastXRoute
   '/ordgomma': typeof OrdgommaRoute
+  '/para-ihop': typeof ParaIhopRoute
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
   '/sanka-skepp': typeof SankaSkeppRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/multiplikation': typeof MultiplikationRoute
   '/narmast-x': typeof NarmastXRoute
   '/ordgomma': typeof OrdgommaRoute
+  '/para-ihop': typeof ParaIhopRoute
   '/pling-plong': typeof PlingPlongRoute
   '/produktjakten': typeof ProduktjaktenRoute
   '/sanka-skepp': typeof SankaSkeppRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/multiplikation'
     | '/narmast-x'
     | '/ordgomma'
+    | '/para-ihop'
     | '/pling-plong'
     | '/produktjakten'
     | '/sanka-skepp'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/multiplikation'
     | '/narmast-x'
     | '/ordgomma'
+    | '/para-ihop'
     | '/pling-plong'
     | '/produktjakten'
     | '/sanka-skepp'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/multiplikation'
     | '/narmast-x'
     | '/ordgomma'
+    | '/para-ihop'
     | '/pling-plong'
     | '/produktjakten'
     | '/sanka-skepp'
@@ -269,6 +281,7 @@ export interface RootRouteChildren {
   MultiplikationRoute: typeof MultiplikationRoute
   NarmastXRoute: typeof NarmastXRoute
   OrdgommaRoute: typeof OrdgommaRoute
+  ParaIhopRoute: typeof ParaIhopRoute
   PlingPlongRoute: typeof PlingPlongRoute
   ProduktjaktenRoute: typeof ProduktjaktenRoute
   SankaSkeppRoute: typeof SankaSkeppRoute
@@ -370,6 +383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdgommaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/para-ihop': {
+      id: '/para-ihop'
+      path: '/para-ihop'
+      fullPath: '/para-ihop'
+      preLoaderRoute: typeof ParaIhopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pling-plong': {
       id: '/pling-plong'
       path: '/pling-plong'
@@ -429,6 +449,7 @@ const rootRouteChildren: RootRouteChildren = {
   MultiplikationRoute: MultiplikationRoute,
   NarmastXRoute: NarmastXRoute,
   OrdgommaRoute: OrdgommaRoute,
+  ParaIhopRoute: ParaIhopRoute,
   PlingPlongRoute: PlingPlongRoute,
   ProduktjaktenRoute: ProduktjaktenRoute,
   SankaSkeppRoute: SankaSkeppRoute,
